@@ -1,56 +1,78 @@
 using UnityEngine;
+using UnityEngine.XR.Interaction.Toolkit;               // VR interaction events
+using UnityEngine.XR.Interaction.Toolkit.Interactables; // XRSimpleInteractable
 
+// Goes on the root of every patient prefab. Answers the START checks using its data file.
 public class CasualtyPatient : MonoBehaviour
 {
-    // create where to upload patient data file
     public CasualtyData data;
 
-    //Start checks. Each method is one check the trainee
-    // can do in START order 
+    void Awake()
+    {
+        // Make the patient selectable in VR. We add the component from code so that
+        // EVERY case works automatically, without editing each prefab.
+        // It uses the patient's collider(s) to know what you're pointing at.
+        XRSimpleInteractable interactable = GetComponent<XRSimpleInteractable>();
+        if (interactable == null)
+            interactable = gameObject.AddComponent<XRSimpleInteractable>();
 
-    // Step 1: Ask patient to walk
+        // When the trainee selects this patient (points + trigger), run OnSelected.
+        interactable.selectEntered.AddListener(OnSelected);
+    }
+
+    void OnSelected(SelectEnterEventArgs args)
+    {
+        if (AssessPanel.Instance != null)
+            AssessPanel.Instance.Open(this);
+    }
+
+    // One place that both logs the answer AND shows it on the panel.
+    void Say(string text)
+    {
+        Debug.Log($"Case {data.caseNumber}: {text}");
+        if (AssessPanel.Instance != null)
+            AssessPanel.Instance.ShowAnswer(text);
+    }
+
+    // ----- START CHECKS (same as before, but using Say) -----
+
     [ContextMenu("1. Ask to walk")]
     public void AskToWalk()
     {
         if (data.canWalk)
-            Debug.Log($"Case {data.caseNumber}: the patient stands up and walks.");
+            Say("The patient stands up and walks.");
         else
-            Debug.Log($"Case {data.caseNumber}: the patient cannot walk.");          
+            Say("The patient cannot walk.");
     }
 
-    // Step 2: Look, listen and feel for breathing.
     [ContextMenu("2. Check breathing")]
     public void CheckBreathing()
     {
         if (data.isBreathing)
-            Debug.Log($"Case {data.caseNumber}: the patient is breathing.");
+            Say("The patient is breathing.");
         else
-            Debug.Log($"Case {data.caseNumber}: the patient is NOT brething.");                
+            Say("The patient is NOT breathing.");
     }
 
-    // Step 3: count breaths per minute.
     [ContextMenu("3. Count respiratory rate")]
     public void CountRespiratoryRate()
     {
-        Debug.Log($"Case {data.caseNumber}: respiratory rate is {data.respiratoryRate}/min.");        
+        Say($"Respiratory rate: {data.respiratoryRate}/min.");
     }
 
-    //Step 4: Radial pulse and capillary refill.
     [ContextMenu("4. Check perfusion")]
     public void CheckPerfusion()
     {
         string pulse = data.radialPulsePresent ? "present" : "absent";
-        Debug.Log($"Case {data.caseNumber}: radial pulse {pulse}, capillary refill {data.capillaryRefillSeconds} s.");
+        Say($"Radial pulse {pulse}, capillary refill {data.capillaryRefillSeconds} s.");
     }
 
-    //Step 5. give a simple command ("Squeeze my hand)
     [ContextMenu("5. Give command")]
     public void GiveCommand()
     {
         if (data.followsCommands)
-            Debug.Log($"Case {data.caseNumber}: the patient squeezes your hand.");
+            Say("The patient squeezes your hand.");
         else
-            Debug.Log($"Case {data.caseNumber}: the patient does not respond.");                
+            Say("The patient does not respond.");
     }
-
 }
