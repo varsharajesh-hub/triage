@@ -34,6 +34,27 @@ public class CasualtyPatient : MonoBehaviour
             AssessPanel.Instance.ShowAnswer(text);
     }
 
+    // The tag currently on this patient (null = not triaged yet).
+    TriageTag currentTag;
+
+    // Called by a tag when the trainee lets go of it near this patient.
+    public void AttachTag(TriageTag tag)
+    {
+        // Changing your mind: remove the old tag first.
+        if (currentTag != null)
+            Destroy(currentTag.gameObject);
+        currentTag = tag;
+
+        // Stick the tag to the patient so it moves with them, and stop it being grabbed again.
+        tag.transform.SetParent(transform, true);
+        tag.GetComponent<XRGrabInteractable>().enabled = false;
+
+        // Compare the trainee's decision with the answer key.
+        bool correct = tag.category == data.expectedCategory;
+        string result = correct ? "CORRECT" : "WRONG";
+        Debug.Log($"Case {data.caseNumber}: tagged {tag.category} (expected {data.expectedCategory}): {result}");
+    }
+
     // ----- START CHECKS (same as before, but using Say) -----
 
     [ContextMenu("1. Ask to walk")]
