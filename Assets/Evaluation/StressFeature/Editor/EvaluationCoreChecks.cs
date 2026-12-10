@@ -1,0 +1,56 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+
+namespace Mci.Evaluation.Editor
+{
+    // No NUnit dependency. Run from Tools > MCI Evaluation > Run Core Checks.
+    public static class EvaluationCoreChecks
+    {
+        private static List<EvaluationCase> Cases()=>new List<EvaluationCase>
+        {
+            new EvaluationCase {caseNumber=1,expectedCategory="Red",spawned=true},
+            new EvaluationCase {caseNumber=10,expectedCategory="Yellow",spawned=false}
+        };
+        private static void Check(bool condition,string message) { if(!condition) throw new Exception("Evaluation check failed: "+message); }
+        private static void Throws(Action action,string message)
+        {
+            bool threw=false;try { action(); } catch(ArgumentException) { threw=true; } catch(InvalidOperationException) { threw=true; }
+            Check(threw,message);
+        }
+        public static void Run()
+        {
+            var run=new EvaluationRun();
+            Throws(()=>run.StartAssessment(-1,Cases(),"utc",10),"unselected rating rejected");
+            Throws(()=>run.StartAssessment(11,Cases(),"utc",10),"rating above ten rejected");
+            var duplicate=Cases();duplicate[1].caseNumber=1;
+            Throws(()=>run.StartAssessment(5,duplicate,"utc",10),"duplicate case numbers rejected");
+            run.StartAssessment(0,Cases(),"start",100);
+            Check(run.stressBefore==0 && run.status=="running","zero is a valid explicit rating");
+            Throws(()=>run.StartAssessment(4,Cases(),"utc",101),"double start rejected");
+            run.RecordTag(1,"Green",105);run.RecordTag(1,"Green",106);run.RecordTag(1,"Red",108);
+            Check(run.AnsweredCount==1 && run.CorrectCount==1,"retag updates final answer without double counting");
+            Check(run.cases[0].revisions==1 && run.cases[0].firstTagSeconds==5 && run.cases[0].lastTagSeconds==8,"first tag and revision times retained");
+            run.FinishAssessment("end",112);
+            Check(run.elapsedSeconds==12 && run.stressAfter==-1,"finish freezes elapsed time before post-rating");
+            run.RecordTag(10,"Yellow",120);Check(run.AnsweredCount==1,"post-assessment tagging ignored");
+            run.Complete(10,"post");
+            Check(run.status=="completed" && run.stressAfter==10,"post rating completes run");
+            Throws(()=>run.Complete(10,"again"),"double completion rejected");
+            Check(run.SummaryCsv().Contains("\"50.00\""),"unanswered case remains in accuracy denominator");
+            Check(EvaluationRun.Cell("a,\"b\"\n") == "\"a,\"\"b\"\"\n\"","CSV quoting and embedded newline");
+            var old=CultureInfo.CurrentCulture;
+            try {CultureInfo.CurrentCulture=CultureInfo.GetCultureInfo("de-DE");Check(run.SummaryCsv().Contains("\"12.000\""),"CSV decimals are culture-independent");}
+            finally {CultureInfo.CurrentCulture=old;}
+            var interrupted=new EvaluationRun();interrupted.StartAssessment(3,Cases(),"start",1);
+            interrupted.Interrupt("test interruption","stop",7);
+            Check(interrupted.status=="interrupted" && interrupted.stressAfter==-1 && interrupted.elapsedSeconds==6,"interrupted run is not completed");
+            var external=new EvaluationRun();external.StartAssessment(2,Cases(),"start",1);
+            Throws(()=>external.FinishAssessment("end",10,double.NaN),"non-finite external time rejected");
+            Throws(()=>external.FinishAssessment("end",10,-0.5),"negative external time rejected");
+            external.FinishAssessment("end",10,42);
+            Check(external.elapsedSeconds==42 && external.elapsedSource=="external_timer","external timer is explicitly labelled");
+            Throws(()=>external.Complete(-1,"utc"),"missing post rating rejected");
+        }
+    }
+}

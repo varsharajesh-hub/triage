@@ -1,0 +1,179 @@
+using System;
+using System.IO;
+using System.Text;
+using UnityEngine;
+using UnityEngine.Events;
+
+namespace Mci.Evaluation
+{
+    [DisallowMultipleComponent]
+    public sealed class StressEvaluationSession : MonoBehaviour
+    {
+        [Header("Prototype presentation")]
+        [Tooltip("Desktop mouse form for testing while XR input is being fixed. Turn off to use the world-space panel.")]
+        public bool desktopPreview = true;
+        public string softwareVersion = "prototype-1";
+        public StressEvaluationPatientObserver patientObserver;
+        public Camera viewCamera;
+
+        [Header("Integration events - connect the team's existing timer/session flow here")]
+        public UnityEvent onAssessmentStarted = new UnityEvent();
+        public UnityEvent onAssessmentFinished = new UnityEvent();
+        public UnityEvent onResultsSaved = new UnityEvent();
+
+        [SerializeField] private string status;
+        [SerializeField] private string outputDirectory;
+        public EvaluationRun Run { get; private set; }
+        public string Error { get; private set; } = "";
+        public bool ResultsSaved { get; private set; }
+        public event Action Changed;
+        public bool IsRating => Run != null && (Run.status == "awaiting_baseline" || Run.status == "awaiting_post_rating");
+        public bool IsRunning => Run != null && Run.status == "running";
+        public string OutputDirectory => outputDirectory;
+        private bool closing;
+
+        private static string Utc() => DateTime.UtcNow.ToString("O");
+        private static double Tick() => Time.realtimeSinceStartupAsDouble;
+
+        private void Start()
+        {
+            Run = new EvaluationRun {createdUtc=Utc(), softwareVersion=softwareVersion,
+                scene=gameObject.scene.name};
+            outputDirectory = Path.Combine(Application.persistentDataPath,"MCI_Evaluation",Run.sessionId);
+            status = Run.status;
+            SaveCheckpoint();
+            Notify();
+        }
+
+        public bool SubmitRating(int rating)
+        {
+            if (Run == null) return false;
+            Error = "";
+            try
+            {
+                if (Run.status == "awaiting_baseline")
+                {
+                    if (patientObserver == null) throw new InvalidOperationException("Assign the Patient Observer before starting.");
+                    var snapshot = patientObserver.CaptureCases();
+                    Run.scenario = patientObserver.ScenarioName;
+                    Run.StartAssessment(rating,snapshot,Utc(),Tick());
+                    foreach (var c in snapshot) if (!c.spawned) Run.AddIssue("case_" + c.caseNumber + "_not_spawned");
+                    patientObserver.CheckInitialTags();
+                    SaveCheckpoint();
+                    Notify();
+                    onAssessmentStarted.Invoke();
+                    return true;
+                }
+                if (Run.status == "awaiting_post_rating")
+                {
+                    Run.Complete(rating,Utc());
+                    SaveResults();
+                    Notify();
+                    return true;
+                }
+                return false;
+            }
+            catch (Exception e)
+            {
+                Error = e.Message;
+                Debug.LogError("[MCI Evaluation] " + e.Message,this);
+                Notify();
+                return false;
+            }
+        }
+
+        public void FinishAssessment() => Finish(-1);
+
+        // Optional later integration: pass the existing timer's elapsed seconds here.
+        public void FinishAssessmentWithElapsedSeconds(float seconds)
+        {
+            if (float.IsNaN(seconds) || float.IsInfinity(seconds) || seconds < 0)
+            { Error = "Elapsed seconds must be a finite non-negative value."; Notify(); return; }
+            Finish(seconds);
+        }
+
+        private void Finish(double externalSeconds)
+        {
+            if (!IsRunning) return;
+            patientObserver.PollTags();
+            Run.FinishAssessment(Utc(),Tick(),externalSeconds);
+            SaveCheckpoint();
+            Notify();
+            onAssessmentFinished.Invoke();
+        }
+
+        public void RecordTag(int caseNumber, string category)
+        {
+            if (!IsRunning) return;
+            Run.RecordTag(caseNumber,category,Tick());
+            SaveCheckpoint();
+            Notify();
+        }
+
+        public void RecordTechnicalIssue(string reason)
+        {
+            if (Run == null || ResultsSaved) return;
+            Run.AddIssue(reason);
+            SaveCheckpoint();
+        }
+
+        public void SaveResults()
+        {
+            if (Run == null) return;
+            if (Run.status != "completed" && Run.status != "completed_with_issues" && Run.status != "interrupted") return;
+            try
+            {
+                Directory.CreateDirectory(outputDirectory);
+                File.WriteAllText(Path.Combine(outputDirectory,"session.json"),JsonUtility.ToJson(Run,true),new UTF8Encoding(false));
+                File.WriteAllText(Path.Combine(outputDirectory,"session.csv"),Run.SummaryCsv(),new UTF8Encoding(false));
+                File.WriteAllText(Path.Combine(outputDirectory,"cases.csv"),Run.CasesCsv(),new UTF8Encoding(false));
+                bool firstSave = !ResultsSaved;
+                ResultsSaved = true;
+                Error = "";
+                Debug.Log("[MCI Evaluation] Results saved: " + outputDirectory,this);
+                if (firstSave) onResultsSaved.Invoke();
+            }
+            catch (Exception e)
+            {
+                Error = "Could not save results: " + e.Message;
+                Debug.LogError("[MCI Evaluation] " + Error,this);
+            }
+            Notify();
+        }
+
+        private void SaveCheckpoint()
+        {
+            if (Run == null) return;
+            try
+            {
+                Directory.CreateDirectory(outputDirectory);
+                File.WriteAllText(Path.Combine(outputDirectory,"session.json"),JsonUtility.ToJson(Run,true),new UTF8Encoding(false));
+            }
+            catch (Exception e)
+            { Error = "Could not save checkpoint: " + e.Message; Debug.LogWarning("[MCI Evaluation] " + Error,this); }
+        }
+
+        private void Notify() { if (Run != null) status=Run.status; Changed?.Invoke(); }
+        private void OnApplicationPause(bool paused) { if (paused) RecordTechnicalIssue("application_paused"); }
+#if UNITY_EDITOR
+        private void OnEnable() { UnityEditor.EditorApplication.pauseStateChanged += OnEditorPauseChanged; }
+        private void OnDisable() { UnityEditor.EditorApplication.pauseStateChanged -= OnEditorPauseChanged; }
+        private void OnEditorPauseChanged(UnityEditor.PauseState state)
+        {
+            if (Application.isPlaying && state == UnityEditor.PauseState.Paused) RecordTechnicalIssue("editor_paused");
+        }
+#endif
+        private void OnApplicationQuit() => CloseRun();
+        private void OnDestroy() => CloseRun();
+
+        private void CloseRun()
+        {
+            if (closing || Run == null || ResultsSaved) return;
+            closing = true;
+            // Stopping Play is an interruption, never a successful completed assessment.
+            if (Run.status != "completed" && Run.status != "completed_with_issues")
+                Run.Interrupt("session_closed_before_export",Utc(),Tick());
+            SaveResults();
+        }
+    }
+}
