@@ -10,6 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 7352568329813018077}
   - component: {fileID: -2543461170215905322}
+  - component: {fileID: 8307147080165606764}
   m_Layer: 0
   m_Name: Patient_Case10
   m_TagString: Untagged
@@ -46,6 +47,27 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CasualtyPatient
   data: {fileID: 11400000, guid: 56fcbc431f9b545dd8049db3b0cc67b3, type: 2}
+--- !u!65 &8307147080165606764
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3541295594938928639}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.7, y: 0.9, z: 1.07}
+  m_Center: {x: 0.12, y: 0.53, z: 0.28}
 --- !u!1 &5031093461064320822
 GameObject:
   m_ObjectHideFlags: 0
@@ -116,7 +138,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: -8679921383154817045, guid: 2b147833027aa4496895adb70f0430fa, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 2.790499
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 2b147833027aa4496895adb70f0430fa, type: 3}
       propertyPath: m_LocalPosition.y
@@ -124,7 +146,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 2b147833027aa4496895adb70f0430fa, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 2.8053412
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 2b147833027aa4496895adb70f0430fa, type: 3}
       propertyPath: m_LocalRotation.w
