@@ -102,4 +102,4 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7f5188d82743c491b9f58614cff96fd1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CasualtyPatient
-  data: {fileID: 0}
+  data: {fileID: 11400000, guid: 05121db60b0fd3540bd23a403cfaee04, type: 2}
