@@ -23,7 +23,7 @@ namespace Mci.Evaluation
     [Serializable]
     public sealed class EvaluationRun
     {
-        public string schemaVersion = "1";
+        public string schemaVersion = "2";
         public string sessionId = Guid.NewGuid().ToString("N");
         public string scenario = "";
         public string softwareVersion = "";
@@ -33,6 +33,18 @@ namespace Mci.Evaluation
         public string assessmentStartedUtc = "";
         public string assessmentFinishedUtc = "";
         public string postRatingUtc = "";
+        public string workloadCompletedUtc = "";
+        public string workloadMethod = "raw_tlx_unweighted_0_100_step_5";
+        public int[] workloadRatings = { -1, -1, -1, -1, -1, -1 };
+        public string[] workloadRatingUtc = { "", "", "", "", "", "" };
+        public int NextWorkloadIndex
+        {
+            get { for (int i=0;i<workloadRatings.Length;i++) if (workloadRatings[i]<0) return i; return -1; }
+        }
+        public double RawTlx
+        {
+            get { if (NextWorkloadIndex>=0) return -1; double sum=0; foreach (int v in workloadRatings) sum+=v; return sum/6.0; }
+        }
         public string status = "awaiting_baseline";
         public string timerMode = "background_no_countdown";
         public string elapsedSource = "local_wall_clock";
@@ -105,7 +117,34 @@ namespace Mci.Evaluation
             if (status != "awaiting_post_rating") throw new InvalidOperationException("Finish the assessment first.");
             stressAfter = rating;
             postRatingUtc = utc;
-            status = technicalIssues.Count == 0 ? "completed" : "completed_with_issues";
+            status = "awaiting_workload";
+        }
+
+        public void SubmitWorkload(int index, int value, string utc)
+        {
+            if (status != "awaiting_workload") throw new InvalidOperationException("Finish the task and post-stress rating first.");
+            if (index != NextWorkloadIndex) throw new InvalidOperationException("Answer each workload question once, in order.");
+            EvaluationQuestionnaire.Validate(value);
+            workloadRatings[index] = value;
+            workloadRatingUtc[index] = utc;
+            if (NextWorkloadIndex < 0)
+            {
+                workloadCompletedUtc = utc;
+                status = technicalIssues.Count == 0 ? "completed" : "completed_with_issues";
+            }
+        }
+
+        public string WorkloadCsv()
+        {
+            var b = new StringBuilder("session_id,method,dimension,rating_0_100,recorded_utc,raw_tlx_0_100\n");
+            for (int i=0;i<6;i++)
+            {
+                var row = new [] {sessionId,workloadMethod,EvaluationQuestionnaire.Keys[i],
+                    workloadRatings[i]<0 ? "" : workloadRatings[i].ToString(CultureInfo.InvariantCulture),
+                    workloadRatingUtc[i],Number(RawTlx)};
+                b.AppendLine(string.Join(",",Array.ConvertAll(row,Cell)));
+            }
+            return b.ToString();
         }
 
         public void Interrupt(string reason, string utc, double tick)
@@ -135,7 +174,7 @@ namespace Mci.Evaluation
 
         public string SummaryCsv()
         {
-            string header = "schema_version,session_id,scenario,software_version,scene,status,created_utc,baseline_utc,assessment_started_utc,assessment_finished_utc,post_rating_utc,stress_before_0_10,stress_after_0_10,elapsed_seconds,elapsed_source,timer_mode,configured_cases,spawned_cases,answered_cases,correct_cases,unanswered_cases,accuracy_pct_configured,technical_issues";
+            string header = "schema_version,session_id,scenario,software_version,scene,status,created_utc,baseline_utc,assessment_started_utc,assessment_finished_utc,post_rating_utc,stress_before_0_10,stress_after_0_10,elapsed_seconds,elapsed_source,timer_mode,configured_cases,spawned_cases,answered_cases,correct_cases,unanswered_cases,accuracy_pct_configured,technical_issues,workload_method,raw_tlx_0_100,workload_completed_utc";
             var values = new [] {schemaVersion,sessionId,scenario,softwareVersion,scene,status,createdUtc,baselineUtc,
                 assessmentStartedUtc,assessmentFinishedUtc,postRatingUtc,
                 stressBefore < 0 ? "" : stressBefore.ToString(CultureInfo.InvariantCulture),
@@ -144,8 +183,18 @@ namespace Mci.Evaluation
                 AnsweredCount.ToString(CultureInfo.InvariantCulture),CorrectCount.ToString(CultureInfo.InvariantCulture),
                 (cases.Count-AnsweredCount).ToString(CultureInfo.InvariantCulture),
                 cases.Count == 0 ? "" : (100.0*CorrectCount/cases.Count).ToString("0.00",CultureInfo.InvariantCulture),
-                string.Join("; ",technicalIssues)};
+                string.Join("; ",technicalIssues),workloadMethod,Number(RawTlx),workloadCompletedUtc};
             return header + "\n" + string.Join(",", Array.ConvertAll(values, Cell)) + "\n";
+        }
+
+        public string PhaseEventsCsv()
+        {
+            var b=new StringBuilder("session_id,event,utc\n");
+            string[] names={"evaluation_created","baseline_stress_submitted","assessment_started","assessment_finished","post_stress_submitted","workload_completed"};
+            string[] times={createdUtc,baselineUtc,assessmentStartedUtc,assessmentFinishedUtc,postRatingUtc,workloadCompletedUtc};
+            for(int i=0;i<names.Length;i++)
+                if(!string.IsNullOrEmpty(times[i])) b.AppendLine(Cell(sessionId)+","+Cell(names[i])+","+Cell(times[i]));
+            return b.ToString();
         }
 
         public string CasesCsv()

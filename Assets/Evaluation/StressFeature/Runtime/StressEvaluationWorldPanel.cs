@@ -14,11 +14,11 @@ namespace Mci.Evaluation
         private GraphicRaycaster mouseRaycaster;
         private TrackedDeviceGraphicRaycaster xrRaycaster;
         private TMP_Text title, question, anchors, selection, message;
-        private Button submit, finish, retry;
-        private readonly Button[] ratings = new Button[11];
+        private Button submit, retry;
+        private readonly Button[] ratings = new Button[21];
         private int selected = -1;
         private string previousState = "";
-        private bool confirmFinish;
+        
 
         private void Start()
         {
@@ -34,37 +34,46 @@ namespace Mci.Evaluation
         private void LateUpdate()
         {
             if (canvas == null || session == null || session.Run == null) return;
-            bool visible = !session.desktopPreview;
+            bool visible = !session.desktopPreview && session.ShowForm;
+            // Hide the entire generated root, including its backdrop and raycast targets.
+            // Keep this component and session alive for state transitions and export.
+            canvas.gameObject.SetActive(visible);
             canvas.enabled=visible; mouseRaycaster.enabled=visible; xrRaycaster.enabled=visible;
             if (!visible) return;
             var run=session.Run;
-            if (run.status != previousState)
+            string key=run.status+":"+run.NextWorkloadIndex;
+            if (key != previousState)
             {
-                previousState=run.status; selected=-1; confirmFinish=false; PlaceInFrontOfCamera();
+                bool newPhase=run.status != previousState.Split(':')[0];
+                previousState=key; selected=-1;
+                if(newPhase) PlaceInFrontOfCamera();
             }
-            bool rating=session.IsRating;
-            title.text=run.status == "awaiting_baseline" ? "Before the assessment" :
-                run.status == "awaiting_post_rating" ? "After the assessment" :
-                session.IsRunning ? "Assessment" : "Session complete";
-            question.text=rating ? "How stressed do you feel right now?" :
-                session.IsRunning ? "Assess the patients and apply your triage tags." :
-                session.ResultsSaved ? "Thank you. Your ratings have been saved." : "Your ratings are ready. Please retry saving.";
-            anchors.gameObject.SetActive(rating);
-            selection.gameObject.SetActive(rating);
-            selection.text=selected<0 ? "Choose a number before submitting." : "Selected: " + selected;
+            bool workload=session.IsWorkload;
+            bool answering=session.IsRating || workload;
+            int index=run.NextWorkloadIndex;
+            title.text=workload ? "NASA-TLX " + (index+1) + "/6: " + EvaluationQuestionnaire.Names[index] :
+                run.status == "awaiting_baseline" ? "Before the simulation" : "After the simulation";
+            question.text=workload ? EvaluationQuestionnaire.Questions[index] :
+                answering ? "How stressed do you feel right now?" : "Results could not be saved. Please retry.";
+            anchors.gameObject.SetActive(answering);
+            anchors.text=workload ? EvaluationQuestionnaire.Anchors(index) :
+                "0 = Not at all stressed                           10 = Extremely stressed";
+            selection.gameObject.SetActive(answering);
+            selection.text=selected<0 ? "Choose a number before continuing." : "Selected: " + selected;
             for (int i=0;i<ratings.Length;i++)
             {
-                ratings[i].gameObject.SetActive(rating);
-                ratings[i].GetComponent<Image>().color=i==selected ? new Color(0.1f,0.5f,0.65f) : new Color(0.2f,0.25f,0.32f);
+                int value=workload ? i*5 : i;
+                bool active=answering && (workload || i<11);
+                ratings[i].gameObject.SetActive(active);
+                if(!active) continue;
+                SetButtonText(ratings[i],value.ToString());
+                ratings[i].GetComponent<Image>().color=value==selected ? new Color(0.1f,0.5f,0.65f) : new Color(0.2f,0.25f,0.32f);
             }
-            submit.gameObject.SetActive(rating); submit.interactable=selected>=0;
-            SetButtonText(submit,run.status == "awaiting_baseline" ? "Submit and start assessment" : "Submit and save results");
-            finish.gameObject.SetActive(session.IsRunning);
-            SetButtonText(finish,confirmFinish ? "Confirm finish" : "Finish assessment");
-            retry.gameObject.SetActive(!rating && !session.IsRunning && !session.ResultsSaved);
-            message.text=!string.IsNullOrEmpty(session.Error) ? session.Error :
-                session.IsRunning ? (confirmFinish ? "Finish now? Unanswered cases will remain unanswered." :
-                    "Decisions recorded: " + run.AnsweredCount + " / " + run.cases.Count) : "";
+            submit.gameObject.SetActive(answering); submit.interactable=selected>=0;
+            SetButtonText(submit,workload ? (index==5 ? "Submit and save results" : "Next question") :
+                run.status == "awaiting_baseline" ? "Submit and start simulation" : "Continue to workload questions");
+            retry.gameObject.SetActive(!answering && !session.ResultsSaved);
+            message.text=session.Error;
             Camera camera=session.viewCamera != null ? session.viewCamera : Camera.main;
             if (camera != null) canvas.worldCamera=camera;
         }
@@ -87,31 +96,35 @@ namespace Mci.Evaluation
             var root=new GameObject("StressRatingCanvas",typeof(RectTransform),typeof(Canvas),typeof(GraphicRaycaster),typeof(TrackedDeviceGraphicRaycaster));
             root.transform.SetParent(transform,false);
             canvas=root.GetComponent<Canvas>(); canvas.renderMode=RenderMode.WorldSpace;
-            root.GetComponent<RectTransform>().sizeDelta=new Vector2(900,620);
+            root.GetComponent<RectTransform>().sizeDelta=new Vector2(900,680);
             root.transform.localScale=Vector3.one*0.0017f;
             mouseRaycaster=root.GetComponent<GraphicRaycaster>(); xrRaycaster=root.GetComponent<TrackedDeviceGraphicRaycaster>();
             var background=new GameObject("Background",typeof(RectTransform),typeof(Image));
             background.transform.SetParent(root.transform,false);
-            Rect(background.GetComponent<RectTransform>(),Vector2.zero,new Vector2(900,620));
+            Rect(background.GetComponent<RectTransform>(),Vector2.zero,new Vector2(900,680));
             background.GetComponent<Image>().color=new Color(0.055f,0.075f,0.11f,0.98f);
-            title=Text(root.transform,"Title",new Vector2(0,245),new Vector2(820,65),38);
-            question=Text(root.transform,"Question",new Vector2(0,150),new Vector2(820,110),30);
-            anchors=Text(root.transform,"ScaleAnchors",new Vector2(0,62),new Vector2(820,45),23);
+            title=Text(root.transform,"Title",new Vector2(0,285),new Vector2(820,65),38);
+            question=Text(root.transform,"Question",new Vector2(0,180),new Vector2(820,140),26);
+            anchors=Text(root.transform,"ScaleAnchors",new Vector2(0,78),new Vector2(820,45),23);
             anchors.text="0 = Not at all stressed                           10 = Extremely stressed";
-            for(int i=0;i<11;i++)
+            for(int i=0;i<21;i++)
             {
                 int value=i;
-                ratings[i]=CreateButton(root.transform,i.ToString(),new Vector2(-380+i*76,-8),new Vector2(68,62));
-                ratings[i].onClick.AddListener(()=>selected=value);
+                int column=i<11 ? i : i-11;
+                int row=i<11 ? 0 : 1;
+                ratings[i]=CreateButton(root.transform,i.ToString(),new Vector2(-380+column*76,12-row*65),new Vector2(68,56));
+                ratings[i].onClick.AddListener(()=>selected=session.IsWorkload ? value*5 : value);
             }
-            selection=Text(root.transform,"Selection",new Vector2(0,-75),new Vector2(820,44),24);
-            submit=CreateButton(root.transform,"Submit",new Vector2(0,-150),new Vector2(620,66));
-            submit.onClick.AddListener(()=> { if(selected>=0) session.SubmitRating(selected); });
-            finish=CreateButton(root.transform,"Finish assessment",new Vector2(0,-150),new Vector2(620,66));
-            finish.onClick.AddListener(()=> { if(confirmFinish) session.FinishAssessment(); else confirmFinish=true; });
-            retry=CreateButton(root.transform,"Retry saving",new Vector2(0,-150),new Vector2(620,66));
+            selection=Text(root.transform,"Selection",new Vector2(0,-110),new Vector2(820,44),24);
+            submit=CreateButton(root.transform,"Submit",new Vector2(0,-180),new Vector2(620,66));
+            submit.onClick.AddListener(()=> {
+                if(selected<0) return;
+                if(session.IsWorkload) session.SubmitWorkload(selected); else session.SubmitRating(selected);
+                if(!session.ShowForm) canvas.gameObject.SetActive(false);
+            });
+            retry=CreateButton(root.transform,"Retry saving",new Vector2(0,-180),new Vector2(620,66));
             retry.onClick.AddListener(session.SaveResults);
-            message=Text(root.transform,"Message",new Vector2(0,-240),new Vector2(820,95),22);
+            message=Text(root.transform,"Message",new Vector2(0,-275),new Vector2(820,95),22);
             canvas.enabled=false; mouseRaycaster.enabled=false; xrRaycaster.enabled=false;
         }
 

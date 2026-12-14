@@ -27,15 +27,30 @@ namespace Mci.Evaluation.Editor
             Throws(()=>run.StartAssessment(5,duplicate,"utc",10),"duplicate case numbers rejected");
             run.StartAssessment(0,Cases(),"start",100);
             Check(run.stressBefore==0 && run.status=="running","zero is a valid explicit rating");
+            Check(!EvaluationQuestionnaire.ShowForm(run,false),"simulation has no questionnaire overlay");
+            Throws(()=>run.SubmitWorkload(0,20,"early"),"workload cannot be collected during simulation");
             Throws(()=>run.StartAssessment(4,Cases(),"utc",101),"double start rejected");
             run.RecordTag(1,"Green",105);run.RecordTag(1,"Green",106);run.RecordTag(1,"Red",108);
             Check(run.AnsweredCount==1 && run.CorrectCount==1,"retag updates final answer without double counting");
             Check(run.cases[0].revisions==1 && run.cases[0].firstTagSeconds==5 && run.cases[0].lastTagSeconds==8,"first tag and revision times retained");
             run.FinishAssessment("end",112);
             Check(run.elapsedSeconds==12 && run.stressAfter==-1,"finish freezes elapsed time before post-rating");
+            Check(EvaluationQuestionnaire.ShowForm(run,false),"post stress form opens after finish");
             run.RecordTag(10,"Yellow",120);Check(run.AnsweredCount==1,"post-assessment tagging ignored");
             run.Complete(10,"post");
-            Check(run.status=="completed" && run.stressAfter==10,"post rating completes run");
+            Check(run.status=="awaiting_workload" && run.stressAfter==10,"post stress rating opens six workload questions");
+            Check(EvaluationQuestionnaire.ShowForm(run,false),"workload form is visible");
+            Throws(()=>run.SubmitWorkload(1,50,"utc"),"out-of-order question rejected");
+            Throws(()=>run.SubmitWorkload(0,-1,"utc"),"missing workload rating rejected");
+            Throws(()=>run.SubmitWorkload(0,51,"utc"),"non-step workload rating rejected");
+            Throws(()=>run.SubmitWorkload(0,105,"utc"),"rating above 100 rejected");
+            int[] values={0,20,40,60,80,100};
+            for(int i=0;i<6;i++) run.SubmitWorkload(i,values[i],"tlx"+i);
+            Check(run.status=="completed" && run.RawTlx==50,"all six ratings complete run with unweighted mean");
+            Check(run.workloadRatings[3]==60,"performance is stored directly as poor-performance direction");
+            Check(!EvaluationQuestionnaire.ShowForm(run,true),"successful completion hides questionnaire");
+            Check(EvaluationQuestionnaire.ShowForm(run,false),"failed save keeps retry form accessible");
+            Check(run.WorkloadCsv().Contains("performance_poor") && run.WorkloadCsv().Contains("raw_tlx_unweighted"),"export names scale direction and method");
             Throws(()=>run.Complete(10,"again"),"double completion rejected");
             Check(run.SummaryCsv().Contains("\"50.00\""),"unanswered case remains in accuracy denominator");
             Check(EvaluationRun.Cell("a,\"b\"\n") == "\"a,\"\"b\"\"\n\"","CSV quoting and embedded newline");
@@ -51,6 +66,13 @@ namespace Mci.Evaluation.Editor
             external.FinishAssessment("end",10,42);
             Check(external.elapsedSeconds==42 && external.elapsedSource=="external_timer","external timer is explicitly labelled");
             Throws(()=>external.Complete(-1,"utc"),"missing post rating rejected");
+            var incompleteRun=new EvaluationRun();
+            Check(EvaluationQuestionnaire.ShowForm(incompleteRun,false),"baseline form is visible");
+            incompleteRun.StartAssessment(3,Cases(),"start",1);
+            incompleteRun.FinishAssessment("end",11); incompleteRun.Complete(4,"post");
+            incompleteRun.SubmitWorkload(0,100,"tlx"); incompleteRun.Interrupt("closed_during_questions","closed",50);
+            Check(incompleteRun.status=="interrupted" && incompleteRun.RawTlx<0 && incompleteRun.elapsedSeconds==10,"incompleteRun workload remains incomplete and timing stays frozen");
+            Check(incompleteRun.WorkloadCsv().Contains("\"100\""),"incompleteRun answers retained without inventing missing ratings");
         }
     }
 }

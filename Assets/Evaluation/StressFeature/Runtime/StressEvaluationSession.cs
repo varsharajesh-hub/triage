@@ -12,7 +12,7 @@ namespace Mci.Evaluation
         [Header("Prototype presentation")]
         [Tooltip("Desktop mouse form for testing while XR input is being fixed. Turn off to use the world-space panel.")]
         public bool desktopPreview = true;
-        public string softwareVersion = "prototype-1";
+        public string softwareVersion = "prototype-2";
         public StressEvaluationPatientObserver patientObserver;
         public Camera viewCamera;
 
@@ -28,6 +28,8 @@ namespace Mci.Evaluation
         public bool ResultsSaved { get; private set; }
         public event Action Changed;
         public bool IsRating => Run != null && (Run.status == "awaiting_baseline" || Run.status == "awaiting_post_rating");
+        public bool IsWorkload => Run != null && Run.status == "awaiting_workload";
+        public bool ShowForm => EvaluationQuestionnaire.ShowForm(Run,ResultsSaved);
         public bool IsRunning => Run != null && Run.status == "running";
         public string OutputDirectory => outputDirectory;
         private bool closing;
@@ -67,7 +69,7 @@ namespace Mci.Evaluation
                 if (Run.status == "awaiting_post_rating")
                 {
                     Run.Complete(rating,Utc());
-                    SaveResults();
+                    SaveCheckpoint();
                     Notify();
                     return true;
                 }
@@ -79,6 +81,22 @@ namespace Mci.Evaluation
                 Debug.LogError("[MCI Evaluation] " + e.Message,this);
                 Notify();
                 return false;
+            }
+        }
+
+        public bool SubmitWorkload(int value)
+        {
+            if (!IsWorkload) return false;
+            try
+            {
+                Error = "";
+                Run.SubmitWorkload(Run.NextWorkloadIndex,value,Utc());
+                if (IsWorkload) SaveCheckpoint(); else SaveResults();
+                Notify(); return true;
+            }
+            catch (Exception e)
+            {
+                Error=e.Message; Debug.LogError("[MCI Evaluation] " + Error,this); Notify(); return false;
             }
         }
 
@@ -127,6 +145,8 @@ namespace Mci.Evaluation
                 File.WriteAllText(Path.Combine(outputDirectory,"session.json"),JsonUtility.ToJson(Run,true),new UTF8Encoding(false));
                 File.WriteAllText(Path.Combine(outputDirectory,"session.csv"),Run.SummaryCsv(),new UTF8Encoding(false));
                 File.WriteAllText(Path.Combine(outputDirectory,"cases.csv"),Run.CasesCsv(),new UTF8Encoding(false));
+                File.WriteAllText(Path.Combine(outputDirectory,"workload.csv"),Run.WorkloadCsv(),new UTF8Encoding(false));
+                File.WriteAllText(Path.Combine(outputDirectory,"phase_events.csv"),Run.PhaseEventsCsv(),new UTF8Encoding(false));
                 bool firstSave = !ResultsSaved;
                 ResultsSaved = true;
                 Error = "";

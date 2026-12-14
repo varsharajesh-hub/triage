@@ -1531,6 +1531,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Mci.Evaluation.StressEvaluationDesktopPreview
   session: {fileID: 1282573315}
+  showFinishButtonDuringTask: 0
 --- !u!114 &1282573313
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1572,7 +1573,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Mci.Evaluation.StressEvaluationSession
   desktopPreview: 1
-  softwareVersion: prototype-1
+  softwareVersion: prototype-2
   patientObserver: {fileID: 1282573314}
   viewCamera: {fileID: 360030868}
   onAssessmentStarted:

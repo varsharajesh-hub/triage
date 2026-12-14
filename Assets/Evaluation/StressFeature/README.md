@@ -1,115 +1,104 @@
-# Add the stress-evaluation prototype
+# MCI stress and workload evaluation — prototype 2
 
-This adds new files only. It was prepared against the five casualty scripts you uploaded on 7 December 2026. Do not replace those scripts with this ZIP.
+## Behavior
 
-## 1. Import
+- Before simulation: one explicit stress rating, 0–10.
+- After submission: no participant questionnaire, status HUD, completion message,
+  or invisible question-canvas raycast surface during the simulation.
+- Explicit FinishAssessment: stop assessment timing, then show the post-stress rating.
+- After post-stress: six NASA-TLX dimensions, one question at a time, 0–100 in steps
+  of 5. No default answers; every answer requires selection and submission.
+- After the sixth answer: export results and hide the form. A failed save retains
+  a retry form rather than hiding unsaved results.
 
-1. Work on `feature/stress-evaluation`, created from updated `main`.
-2. Stop Unity Play mode.
-3. Extract this ZIP in Windows File Explorer.
-4. Open the extracted `Evaluation` folder. Copy **StressFeature** and **StressFeature.meta**.
-5. Paste them into your project's existing **Assets/Evaluation** folder. Keep your existing `Evaluation.meta` and `Scenes` folder.
-6. Wait for Unity to finish compiling. If it reports a red error, send the first full error before continuing.
+NASA-TLX measures perceived workload. The before/after 0–10 question is a separate,
+exploratory stress rating. Scores are not interchangeable. This implementation uses
+**Raw TLX (unweighted)**: mean of the six scores. It does not implement the original
+15 pairwise weighting comparisons. Performance uses **0 = Good, 100 = Poor**;
+therefore all six higher scores contribute in the same workload direction.
+This is a custom digital button presentation, not a claim of validation of this UI.
+Review the instrument and scoring choice with your lecturer before study use.
 
-No package upgrade, changes to XR settings, or replacement of the team's scripts is required. The project already needs TextMeshPro, Unity UI and XR Interaction Toolkit for its current assessment panel.
+## Upgrade and scene setup
 
-## 2. Add it to your workbench
+See the ZIP's START_HERE.md. Replace the existing StressFeature folder using its
+existing GUID-bearing .meta files. Keep the existing workbench object and references.
+Set the serialized Software Version value to prototype-2 on the existing session.
 
-1. Open `Assets/Evaluation/Scenes/StressEvaluation_Workbench.unity`.
-2. In Unity's top menu, select **Tools > MCI Evaluation > Add Stress Feature to Workbench**.
-3. A root object named **StressEvaluation** is created and selected. It contains four components; their references are assigned automatically.
-4. Check **Patient Observer > Spawner** points to your scene's `CasualtySpawner`.
-5. Leave **Stress Evaluation Session > Desktop Preview** checked for the first test.
-6. Press **Ctrl+S** to save the scene, then Play.
+For a fresh workbench only: Tools > MCI Evaluation > Add Stress Feature to Workbench.
+The installer refuses Env_Crash and duplicate session objects. The workbench scene
+name must begin with StressEvaluation_Workbench. Keep the session outside the
+Crash_Environment prefab. No shared scene is included in this package.
 
-The setup tool refuses to add this to `Env_Crash` and refuses duplicates. It edits only the open workbench scene. The visible panel is built at runtime; it is normal for it to be absent in Edit mode.
+## How to finish
 
-## 3. First test without XR controls
+**Operator test:** while playing, select StressEvaluation and click
+Finish assessment (operator) in its session Inspector. Return to Game to answer.
+The Desktop Preview component offers an optional small Finish button, off by default.
 
-1. In Game view, click one number from **0 to 10**. No number is selected automatically.
-2. Click **Submit and start assessment**.
-3. This starts background elapsed-time recording. There is no countdown.
-4. You can try the patient assessment/tagging flow if it works. Otherwise, test the questionnaire flow with no patient tags; the output will correctly record unanswered cases.
-5. Click **Finish assessment**, then **Confirm finish**. This explicit action is needed because the uploaded code has no overall assessment-complete event.
-6. Choose the after-rating and click **Submit and save results**.
-7. Check the Console for `[MCI Evaluation] Results saved:`.
-8. Use **Tools > MCI Evaluation > Open Results Folder**. Open the newest session folder. Inspect `session.csv`, `cases.csv` and `session.json`.
-9. Stop Play and start again for a new session. Do not use prototype test records as participant-study results.
+**Team integration:** connect the actual simulation/timer completion event to the
+public parameterless `StressEvaluationSession.FinishAssessment()` method. If an
+existing timer must supply the duration, use `FinishAssessmentWithElapsedSeconds(float)`
+instead. Choose one completion owner. Stopping Play is an interruption, not completion.
+No unknown team timer method or automatic finish-on-all-tags behavior is invented.
 
-The desktop form is a development test harness; it uses mouse input independently of your existing XR EventSystem. It does not fix or replace the controller interaction. It does not freeze the rest of the simulation or block all actions before Start. For a controlled assessment, integration with the team's session/interaction gating is still required.
+The public onAssessmentStarted/onAssessmentFinished/onResultsSaved UnityEvents
+remain available. Existing clinical interactions are not gated by this prototype:
+participants should only begin assessment after submitting the baseline rating.
 
-## 4. Check the core logic in Unity
+## Desktop and XR
 
-Select **Tools > MCI Evaluation > Run Core Checks**. Expect `All core checks passed` in Console. The checks cover ratings, invalid transitions, duplicate case IDs, unanswered-case scoring, retagging, timestamps, external elapsed time, interruption status and CSV quoting/decimal format.
+Desktop Preview uses mouse IMGUI and temporarily unlocks the cursor only while a
+form is visible. The form scale is capped at 1x. Set Unity's Game view zoom to 1x too.
 
-These are logic checks, not a Unity Play-mode or headset test. This package was syntax-checked outside Unity; it has not been compiled or run in your Unity project here. Do the first Play test on your feature branch.
+For XR testing, stop Play, uncheck Desktop Preview, assign the XR headset camera to
+View Camera, save, then Play. The world canvas uses TrackedDeviceGraphicRaycaster
+and the project's existing XR UI input. Do not create a second EventSystem.
+The entire generated StressRatingCanvas is deactivated while hidden; the parent
+session stays active to record tags and detect the post-assessment phase.
+The operator can reposition the panel using the session Inspector button.
 
-Manual checks:
+## Files and methods
 
-- Start is unavailable until a rating is selected; 0 and 10 both work.
-- Time excludes before-rating and after-rating entry.
-- With zero tags, answered/correct are zero and cases are unanswered.
-- With one valid attached tag, the decision count increases once.
-- Changing a tag category updates its final answer and revision count.
-- Stopping Play before the post-rating exports an interrupted session, never a successful completed session.
-- Pausing the application or Unity Editor records a technical issue; elapsed wall time is not silently shortened.
-- No changes appear in the existing casualty scripts or `Env_Crash.unity`.
+Results: `Application.persistentDataPath/MCI_Evaluation/<session_id>/`.
+Tools > MCI Evaluation > Open Results Folder opens the parent results folder.
 
-## 5. Try the XR world-space panel on Friday
+- session.json: checkpoint with explicit state, partial answers and technical issues.
+- session.csv: summary, stress before/after, frozen elapsed seconds, accuracy, Raw TLX.
+- workload.csv: six separate dimension scores, direction, method and timestamps.
+- phase_events.csv: UTC events for aligning with external recordings.
+- cases.csv: final triage choices, correctness, revision count and tag times since start.
 
-1. Stop Play. Uncheck **Desktop Preview** on the StressEvaluation object's Session component.
-2. Confirm **View Camera** is the headset camera inside XR Origin, not an unrelated preview camera.
-3. Save, then Play. A world-space rating panel should appear about two metres in front of the camera.
-4. Use the existing controller UI pointer and UI click action. The button/slider interaction uses the project's existing XR UI configuration; grip on a patient and UI clicking are different actions.
-5. If the panel is not visible, select StressEvaluation during Play and click **Reposition world panel** in its Inspector.
-6. If it is visible but cannot be clicked, resolve the existing XR ray/UI input configuration with the teammate who owns it. This package intentionally does not replace your EventSystem or alter the XR rig.
+Each session has a random ID; do not enter participant names. Link a separate
+participant code to this ID in the study log. Do not commit real participant recordings
+or exported evaluation results into the code repository.
 
-The panel uses a world-space Canvas with `TrackedDeviceGraphicRaycaster` and a normal `GraphicRaycaster`. The scene still needs the team's working XR UI Input Module and controller UI interactions. Do not add a second EventSystem as a workaround.
+Configured cases come from the assigned scenario. Missing spawned cases are flagged
+and stay in the accuracy denominator. A repeated same-category tag is not another
+answer; changing category updates the final decision. Tag times are measured from
+the session start, not from a per-patient clinical-assessment-start event.
 
-## 6. Hand off to Varsha
+The observer depends on the direct-child tag parenting shown in the uploaded
+CasualtyPatient.AttachTag implementation. Original scripts and TriageTag source are
+not replaced. Application/editor pauses are flagged without silently subtracting time.
+Elapsed assessment time excludes post-task questions. Stopping Play mid-questionnaire
+retains partial answers with interrupted status and an empty overall Raw TLX score.
 
-There is **no timer or session-manager script in the uploaded ZIP**. This prototype's wall-clock interval is an independent measurement between its Start and Finish, not a second countdown UI.
+CSV exports quote fields and use invariant decimals. Saving retries overwrite files
+for the same session ID. This is not a validated research data-management system.
 
-Available integration points on `StressEvaluationSession`:
+## Required verification
 
-- **On Assessment Started:** Inspector UnityEvent; connect the existing timer's intended start method here after checking its source.
-- **FinishAssessment():** explicit manual finish, using this prototype's elapsed wall time.
-- **FinishAssessmentWithElapsedSeconds(float seconds):** have the existing session manager call this once with its own elapsed time instead. This records `elapsed_source=external_timer`.
-- **On Assessment Finished:** Inspector event for the existing flow after Finish is requested.
-- **On Results Saved:** Inspector event after export succeeds.
-- **RecordTechnicalIssue(string reason):** optional hook for tracking interruptions.
+1. Tools > MCI Evaluation > Run Core Checks; no red errors.
+2. Baseline with no selection: submission disabled; 0 and 10 accepted when selected.
+3. Valid baseline: questionnaire/backdrop gone, no blocked XR raycasts, normal controls.
+4. Finish operator action: post form appears; elapsed time stops increasing.
+5. Post stress: six sequential workload questions, no preselection, correct anchors.
+6. Performance: explicitly 0 good to 100 poor; both endpoint selections work.
+7. Last question saves all files and hides both desktop and world presentations.
+8. Failed writes show a retry option; stopping early exports interrupted/partial data.
+9. Separate XR/headset test with the team's working input system.
+10. Match a genuine Excite-O-Meter recording to the phase times before collecting data.
 
-Choose one owner for assessment completion. Do not call both Finish methods for one run or start one timer at scene load and another after the baseline question. Do not wire a real timer by guessing method names; provide its current source first. A visible countdown remains a separate optional feature.
-
-The observer reads `TriageTag` components parented directly to a patient, exactly as your uploaded `CasualtyPatient.AttachTag()` does. `TriageTag` already has to exist elsewhere for the uploaded patient script to compile; it was not included in the ZIP and is not replaced here. If its attachment behaviour has changed, review the observer before integration.
-
-The observer snapshots the cases configured in `ScenarioData`, counts actual spawned patients, and preserves missing/unanswered cases in the denominator. It does not infer a total of ten from the spawn points. Duplicate case numbers are rejected. Tags already present at assessment start flag the run as having a technical issue. Category-change timestamps are seconds since assessment Start, **not time spent clinically assessing each patient**.
-
-## 7. Files and results
-
-- `Runtime/EvaluationRun.cs`: data, state rules and CSV formatting.
-- `Runtime/StressEvaluationSession.cs`: before/after flow, events and export.
-- `Runtime/StressEvaluationPatientObserver.cs`: passive observation of existing tags.
-- `Runtime/StressEvaluationWorldPanel.cs`: XR-compatible world-space UI.
-- `Runtime/StressEvaluationDesktopPreview.cs`: desktop mouse test form.
-- `Editor/StressEvaluationTools.cs`: setup menu and Inspector helpers.
-- `Editor/EvaluationCoreChecks.cs`: logic checks with no NUnit dependency.
-
-Each session writes a unique folder beneath `Application.persistentDataPath/MCI_Evaluation/`. On Windows this is normally under `AppData/LocalLow/<CompanyName>/<ProductName>`, not Assets. The menu opens the actual location. Retrying an export overwrites that session's files rather than duplicating rows. No network upload is performed. The record uses a generated session ID and contains no participant-name field.
-
-The 0–10 question is exploratory perceived stress, not a validated diagnostic instrument or NASA-TLX. No heart-rate measurement or NASA-TLX scoring is implemented. Use the separately agreed questionnaire/protocol for those measures. Exported case files include answer keys for the researcher's debrief; do not show those files during assessment.
-
-## 8. Commit when the first test passes
-
-Commit `Assets/Evaluation/StressFeature/`, its `.meta` files, and your workbench scene plus its `.meta`. Review any other changed files separately. Do not commit generated result files or change the shared `Env_Crash` scene yet.
-
-Suggested summary: `Add stress-rating prototype and evaluation export`
-
-Push the feature branch and open a PR for review when ready. Integrating a prefab/root object into Env_Crash remains a coordinated scene edit under your team's one-person-at-a-time rule.
-
-## Reference documentation
-
-- Unity persistent storage: https://docs.unity.com/en-us/engine/6000.0/script-reference/unityengine/application/persistentdatapath
-- XR UI setup: https://docs.unity3d.com/Packages/com.unity.xr.interaction.toolkit@3.0/manual/ui-setup.html
-
-Removal: outside Play mode, remove the new StressEvaluation root from the workbench, then delete `Assets/Evaluation/StressFeature` and its matching folder `.meta`. No existing casualty script needs reverting.
+Commit only reviewed feature scripts/meta and your workbench scene/meta on the feature
+branch. Coordinate shared scene editing and open a PR for review.

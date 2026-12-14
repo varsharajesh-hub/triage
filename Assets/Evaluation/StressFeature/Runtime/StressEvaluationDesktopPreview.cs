@@ -2,12 +2,13 @@ using UnityEngine;
 
 namespace Mci.Evaluation
 {
-    // IMGUI is only a desktop test harness. The separate world-space panel is for XR.
-    // This uses no legacy Input.GetKey calls and no changes to the existing EventSystem.
+    // Desktop test form. No XR input changes and no participant HUD during the task.
     [DisallowMultipleComponent]
     public sealed class StressEvaluationDesktopPreview : MonoBehaviour
     {
         public StressEvaluationSession session;
+        [Tooltip("Optional desktop test button. Leave off for a completely clear simulation view. The operator can finish from the session Inspector.")]
+        public bool showFinishButtonDuringTask;
         private int selected=-1;
         private string previousState="";
         private bool confirmFinish;
@@ -15,9 +16,9 @@ namespace Mci.Evaluation
         private CursorLockMode previousLock;
         private bool previousVisible;
 
-        private void Update()
+        private void LateUpdate()
         {
-            bool modal=session != null && session.desktopPreview && session.Run != null && !session.IsRunning;
+            bool modal=session != null && session.desktopPreview && session.ShowForm;
             if(modal)
             {
                 if(!cursorCaptured) { previousLock=Cursor.lockState; previousVisible=Cursor.visible; cursorCaptured=true; }
@@ -30,53 +31,83 @@ namespace Mci.Evaluation
         {
             if(session == null || !session.desktopPreview || session.Run == null) return;
             var run=session.Run;
-            if(run.status!=previousState) { previousState=run.status; selected=-1; confirmFinish=false; }
-            Matrix4x4 old=GUI.matrix;
-            float scale=Mathf.Min(Screen.width/900f,Screen.height/650f);
-            GUI.matrix=Matrix4x4.TRS(Vector3.zero,Quaternion.identity,Vector3.one*scale);
-            var label=new GUIStyle(GUI.skin.label) {fontSize=22,wordWrap=true};
-            var title=new GUIStyle(label) {fontSize=30,fontStyle=FontStyle.Bold};
-            var button=new GUIStyle(GUI.skin.button) {fontSize=21};
-            var box=new GUIStyle(GUI.skin.box) {padding=new RectOffset(24,24,20,20)};
-            float height=session.IsRunning ? 220 : 470;
-            GUILayout.BeginArea(new Rect(30,25,840,height),box);
-            GUILayout.Label("Stress evaluation — desktop test",title);
-            GUILayout.Space(10);
-            if(session.IsRating)
+            string key=run.status+":"+run.NextWorkloadIndex;
+            if(key!=previousState) { previousState=key; selected=-1; confirmFinish=false; }
+            if(!session.ShowForm)
             {
-                GUILayout.Label(run.status=="awaiting_baseline" ? "Before the assessment" : "After the assessment",label);
-                GUILayout.Label("How stressed do you feel right now?",label);
-                GUILayout.Label("0 = Not at all stressed     10 = Extremely stressed",label);
-                GUILayout.Space(12); GUILayout.BeginHorizontal();
-                for(int i=0;i<=10;i++)
+                if(session.IsRunning && showFinishButtonDuringTask)
                 {
-                    Color oldColor=GUI.backgroundColor;
-                    if(i==selected) GUI.backgroundColor=Color.cyan;
-                    if(GUILayout.Button(i.ToString(),button,GUILayout.Height(52))) selected=i;
-                    GUI.backgroundColor=oldColor;
+                    if(GUI.Button(new Rect(12,12,230,38),confirmFinish ? "Confirm finish" : "Finish assessment"))
+                    { if(confirmFinish) session.FinishAssessment(); else confirmFinish=true; }
                 }
-                GUILayout.EndHorizontal(); GUILayout.Space(12);
-                GUILayout.Label(selected<0 ? "Choose a number." : "Selected: "+selected,label);
-                bool oldEnabled=GUI.enabled; GUI.enabled=selected>=0;
-                if(GUILayout.Button(run.status=="awaiting_baseline" ? "Submit and start assessment" : "Submit and save results",button,GUILayout.Height(54)))
-                    session.SubmitRating(selected);
-                GUI.enabled=oldEnabled;
+                return;
             }
-            else if(session.IsRunning)
+            Matrix4x4 oldMatrix=GUI.matrix;
+            // Cap at 1x so high-resolution Game views do not produce a giant form.
+            float scale=Mathf.Max(0.1f,Mathf.Min(1f,Mathf.Min(Screen.width/900f,Screen.height/650f)));
+            GUI.matrix=Matrix4x4.TRS(Vector3.zero,Quaternion.identity,Vector3.one*scale);
+            var label=new GUIStyle(GUI.skin.label) {fontSize=20,wordWrap=true};
+            var title=new GUIStyle(label) {fontSize=27,fontStyle=FontStyle.Bold};
+            var button=new GUIStyle(GUI.skin.button) {fontSize=20};
+            var box=new GUIStyle(GUI.skin.box) {padding=new RectOffset(24,24,20,20)};
+            float x=(Screen.width/scale-840)/2f;
+            float y=(Screen.height/scale-580)/2f;
+            GUILayout.BeginArea(new Rect(x,y,840,580),box);
+            try
             {
-                GUILayout.Label("Decisions recorded: "+run.AnsweredCount+" / "+run.cases.Count,label);
-                GUILayout.Label(confirmFinish ? "Finish now? Unanswered cases remain unanswered." : "Assess and tag the patients, then finish.",label);
-                if(GUILayout.Button(confirmFinish ? "Confirm finish" : "Finish assessment",button,GUILayout.Height(50)))
-                { if(confirmFinish) session.FinishAssessment(); else confirmFinish=true; }
+                GUILayout.Label("Simulation evaluation",title);
+                GUILayout.Space(10);
+                if(session.IsRating || session.IsWorkload)
+                {
+                    bool workload=session.IsWorkload;
+                    int index=run.NextWorkloadIndex;
+                    string heading=workload ? "After the simulation - NASA-TLX " + (index+1) + "/6: " + EvaluationQuestionnaire.Names[index] :
+                        run.status=="awaiting_baseline" ? "Before the simulation" : "After the simulation";
+                    GUILayout.Label(heading,label);
+                    GUILayout.Label(workload ? EvaluationQuestionnaire.Questions[index] : "How stressed do you feel right now?",label,GUILayout.MinHeight(95));
+                    GUILayout.Label(workload ? EvaluationQuestionnaire.Anchors(index) : "0 = Not at all stressed     10 = Extremely stressed",label);
+                    GUILayout.Space(10);
+                    if(workload)
+                    {
+                        RatingRow(0,10,5,button);
+                        GUILayout.Space(6);
+                        RatingRow(11,20,5,button);
+                    }
+                    else RatingRow(0,10,1,button);
+                    GUILayout.Space(12);
+                    GUILayout.Label(selected<0 ? "Choose a number before continuing." : "Selected: "+selected,label);
+                    bool oldEnabled=GUI.enabled;
+                    GUI.enabled=oldEnabled && selected>=0;
+                    string submit=workload ? (index==5 ? "Submit and save results" : "Next question") :
+                        run.status=="awaiting_baseline" ? "Submit and start simulation" : "Continue to workload questions";
+                    if(GUILayout.Button(submit,button,GUILayout.Height(52)))
+                    {
+                        if(workload) session.SubmitWorkload(selected); else session.SubmitRating(selected);
+                    }
+                    GUI.enabled=oldEnabled;
+                }
+                else
+                {
+                    GUILayout.Label("Results could not be saved. Please retry.",label);
+                    if(GUILayout.Button("Retry saving",button,GUILayout.Height(52))) session.SaveResults();
+                }
+                if(!string.IsNullOrEmpty(session.Error)) GUILayout.Label(session.Error,label);
             }
-            else
+            finally { GUILayout.EndArea(); GUI.matrix=oldMatrix; }
+        }
+
+        private void RatingRow(int first,int last,int multiplier,GUIStyle button)
+        {
+            GUILayout.BeginHorizontal();
+            for(int i=first;i<=last;i++)
             {
-                GUILayout.Label(session.ResultsSaved ? "Session complete. Your ratings have been saved." : "Session complete. Please retry saving.",label);
-                GUILayout.Label("Stop Play and start again for a new test session.",label);
-                if(!session.ResultsSaved && GUILayout.Button("Retry saving",button,GUILayout.Height(50))) session.SaveResults();
+                int value=i*multiplier;
+                Color oldColor=GUI.backgroundColor;
+                if(value==selected) GUI.backgroundColor=Color.cyan;
+                if(GUILayout.Button(value.ToString(),button,GUILayout.Height(45))) selected=value;
+                GUI.backgroundColor=oldColor;
             }
-            if(!string.IsNullOrEmpty(session.Error)) GUILayout.Label(session.Error,label);
-            GUILayout.EndArea(); GUI.matrix=old;
+            GUILayout.EndHorizontal();
         }
 
         private void RestoreCursor()
