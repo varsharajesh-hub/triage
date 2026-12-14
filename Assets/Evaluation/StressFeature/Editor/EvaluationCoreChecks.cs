@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.IO;
 
 namespace Mci.Evaluation.Editor
 {
@@ -20,6 +21,23 @@ namespace Mci.Evaluation.Editor
         }
         public static void Run()
         {
+            string testRoot=Path.Combine(Path.GetTempPath(),"MciEvaluationChecks_"+Guid.NewGuid().ToString("N"));
+            try
+            {
+                var date=new DateTime(2026,12,14);
+                string first=StressEvaluationSession.CreateTestDirectory(testRoot,"Test",date);
+                Check(Path.GetFileName(first)=="2026-12-14_Test1","first friendly test folder");
+                File.WriteAllText(Path.Combine(first,"session.json"),"keep existing result");
+                Directory.CreateDirectory(Path.Combine(testRoot,"2026-12-14_Test3"));
+                string next=StressEvaluationSession.CreateTestDirectory(testRoot,"Test",date);
+                Check(Path.GetFileName(next)=="2026-12-14_Test4","next number follows highest existing test");
+                Check(File.ReadAllText(Path.Combine(first,"session.json"))=="keep existing result","existing results never overwritten");
+                string tomorrow=StressEvaluationSession.CreateTestDirectory(testRoot,"Test",date.AddDays(1));
+                Check(Path.GetFileName(tomorrow)=="2026-12-15_Test1","numbering restarts with a new date");
+                string safe=StressEvaluationSession.CreateTestDirectory(testRoot,"../Trial: A",date);
+                Check(Path.GetDirectoryName(safe)==testRoot && Path.GetFileName(safe).Contains("___Trial__A1"),"unsafe label characters cannot create subdirectories");
+            }
+            finally { if(Directory.Exists(testRoot)) Directory.Delete(testRoot,true); }
             var run=new EvaluationRun();
             Throws(()=>run.StartAssessment(-1,Cases(),"utc",10),"unselected rating rejected");
             Throws(()=>run.StartAssessment(11,Cases(),"utc",10),"rating above ten rejected");

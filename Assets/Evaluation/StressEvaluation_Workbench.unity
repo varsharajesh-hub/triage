@@ -1573,7 +1573,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Mci.Evaluation.StressEvaluationSession
   desktopPreview: 1
-  softwareVersion: prototype-2
+  softwareVersion: prototype-2.1
+  testLabel: Test
   patientObserver: {fileID: 1282573314}
   viewCamera: {fileID: 360030868}
   onAssessmentStarted:

@@ -1,4 +1,4 @@
-# MCI stress and workload evaluation — prototype 2
+# MCI stress and workload evaluation — prototype 2.1
 
 ## Behavior
 
@@ -23,7 +23,7 @@ Review the instrument and scoring choice with your lecturer before study use.
 
 See the ZIP's START_HERE.md. Replace the existing StressFeature folder using its
 existing GUID-bearing .meta files. Keep the existing workbench object and references.
-Set the serialized Software Version value to prototype-2 on the existing session.
+Set the serialized Software Version value to prototype-2.1 on the existing session.
 
 For a fresh workbench only: Tools > MCI Evaluation > Add Stress Feature to Workbench.
 The installer refuses Env_Crash and duplicate session objects. The workbench scene
@@ -60,8 +60,14 @@ The operator can reposition the panel using the session Inspector button.
 
 ## Files and methods
 
-Results: `Application.persistentDataPath/MCI_Evaluation/<session_id>/`.
+Results: `Application.persistentDataPath/MCI_Evaluation/yyyy-MM-dd_TestN/`.
 Tools > MCI Evaluation > Open Results Folder opens the parent results folder.
+The date uses the computer's local calendar date at session creation. Test Label
+(default Test) is configurable before Play; numbers continue above the highest
+existing number for that date/label. An interrupted run also consumes a number.
+Existing folders and their contents are retained. The random session ID remains
+inside every export for linking data; UTC event timestamps are unchanged.
+Rename older folders with Explorer/F2 only after stopping Play.
 
 - session.json: checkpoint with explicit state, partial answers and technical issues.
 - session.csv: summary, stress before/after, frozen elapsed seconds, accuracy, Raw TLX.

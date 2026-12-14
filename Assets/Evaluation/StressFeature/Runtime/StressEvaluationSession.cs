@@ -12,7 +12,9 @@ namespace Mci.Evaluation
         [Header("Prototype presentation")]
         [Tooltip("Desktop mouse form for testing while XR input is being fixed. Turn off to use the world-space panel.")]
         public bool desktopPreview = true;
-        public string softwareVersion = "prototype-2";
+        public string softwareVersion = "prototype-2.1";
+        [Tooltip("Result folders use the computer's local date, this label and the next test number, e.g. 2026-12-14_Test1. Set before Play.")]
+        public string testLabel = "Test";
         public StressEvaluationPatientObserver patientObserver;
         public Camera viewCamera;
 
@@ -41,10 +43,67 @@ namespace Mci.Evaluation
         {
             Run = new EvaluationRun {createdUtc=Utc(), softwareVersion=softwareVersion,
                 scene=gameObject.scene.name};
-            outputDirectory = Path.Combine(Application.persistentDataPath,"MCI_Evaluation",Run.sessionId);
+            try
+            {
+                outputDirectory = CreateTestDirectory(
+                    Path.Combine(Application.persistentDataPath,"MCI_Evaluation"),testLabel,DateTime.Now);
+            }
+            catch (Exception e)
+            {
+                // Keep a unique fallback so a failed friendly-folder allocation cannot
+                // overwrite an existing test; SaveCheckpoint reports any write failure.
+                outputDirectory = Path.Combine(Application.persistentDataPath,"MCI_Evaluation",Run.sessionId);
+                Run.AddIssue("friendly_folder_creation_failed");
+                Debug.LogWarning("[MCI Evaluation] Could not allocate the named test folder: " + e.Message,this);
+            }
             status = Run.status;
             SaveCheckpoint();
             Notify();
+        }
+
+        public static string CreateTestDirectory(string parent, string label, DateTime localDate)
+        {
+            // Restricted label characters work on Windows as well as macOS/Linux.
+            var safe=new StringBuilder();
+            foreach(char c in (label ?? "").Trim())
+            {
+                if(safe.Length>=40) break;
+                if(char.IsLetterOrDigit(c) || c=='_' || c=='-') safe.Append(c);
+                else safe.Append('_');
+            }
+            if(safe.Length==0) safe.Append("Test");
+            string prefix=localDate.ToString("yyyy-MM-dd",System.Globalization.CultureInfo.InvariantCulture)+"_"+safe;
+            Directory.CreateDirectory(parent);
+            long next=1;
+            foreach(string existing in Directory.EnumerateFileSystemEntries(parent))
+            {
+                string name=Path.GetFileName(existing);
+                if(!name.StartsWith(prefix,StringComparison.OrdinalIgnoreCase)) continue;
+                long number;
+                if(long.TryParse(name.Substring(prefix.Length),System.Globalization.NumberStyles.None,
+                    System.Globalization.CultureInfo.InvariantCulture,out number) && number>=next && number<long.MaxValue)
+                    next=number+1;
+            }
+            while(true)
+            {
+                string folder=Path.Combine(parent,prefix+next.ToString(System.Globalization.CultureInfo.InvariantCulture));
+                if(!Directory.Exists(folder) && !File.Exists(folder))
+                {
+                    Directory.CreateDirectory(folder);
+                    // Claim the initial checkpoint exclusively. Another recording process
+                    // that raced for the same folder must pick a different number.
+                    try
+                    {
+                        using(var claim=new FileStream(Path.Combine(folder,"session.json"),FileMode.CreateNew,FileAccess.Write)) { }
+                        return folder;
+                    }
+                    catch(IOException)
+                    {
+                        if(!File.Exists(Path.Combine(folder,"session.json"))) throw;
+                    }
+                }
+                next=checked(next+1);
+            }
         }
 
         public bool SubmitRating(int rating)

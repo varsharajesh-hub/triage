@@ -1,4 +1,4 @@
-# Validation status — prototype 2
+# Validation status — prototype 2.1
 
 Checked in the authoring environment:
 
@@ -26,3 +26,8 @@ Not verified here:
 - Existing keyboard/controller assessment-panel issue is outside this patch.
 
 Run Tools > MCI Evaluation > Run Core Checks, then the manual steps in README.
+
+Version 2.1 adds date/TestN folder naming, safe labels and exclusive creation of the
+initial session.json to avoid overwriting a concurrently claimed folder. Core-check
+source now also covers increasing numbers, date reset, safe labels and preservation
+of existing files. Those C# checks still require execution in Unity.
