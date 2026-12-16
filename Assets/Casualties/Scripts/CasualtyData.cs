@@ -46,6 +46,10 @@ public class CasualtyData : ScriptableObject
 
     //The correct category for this patient. Trainees choice is compared to this
     public TriageCategory expectedCategory;
+    
+    // What the patient says when asked to walk (leave empty to use the default text).
+    [Header("Voice lines")]
+    [TextArea(2,4)] public string walkReply;
 
     // 3D PATIENT
     [Header("3D patient")]

@@ -57,13 +57,25 @@ public class CasualtyPatient : MonoBehaviour
 
     // ----- START CHECKS (same as before, but using Say) -----
 
-    [ContextMenu("1. Ask to walk")]
-    public void AskToWalk()
+        public void AskToWalk()
     {
         if (data.canWalk)
-            Say("The patient stands up and walks.");
+        {
+            // Use this case's own line if it has one, otherwise the default.
+            if (string.IsNullOrEmpty(data.walkReply))
+                Say("The patient stands up and walks.");
+            else
+                Say(data.walkReply);
+
+            // If this patient can walk to the safe area, send them there.
+            WalkToSafeArea walker = GetComponent<WalkToSafeArea>();
+            if (walker != null)
+                walker.StartWalking();
+        }
         else
+        {
             Say("The patient cannot walk.");
+        }
     }
 
     [ContextMenu("2. Check breathing")]
