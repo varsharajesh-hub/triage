@@ -50,11 +50,41 @@ public class PatientTriageTimer : MonoBehaviour
     [ContextMenu("Test: Start Timer")]
     public void StartTimer()
     {
-        if (IsRunning || IsFinished) return;
-        IsRunning = true;
-        if (timerCanvas) timerCanvas.SetActive(true);
-    }
+        Debug.Log("START TIMER CALLED: " + gameObject.name);
 
+        if (IsRunning || IsFinished)
+        {
+            Debug.LogWarning(gameObject.name +
+                " Timer already running or finished!");
+            return;
+        }
+
+        IsRunning = true;
+
+        if (timerCanvas != null)
+        {
+            timerCanvas.SetActive(true);
+
+            Debug.Log("CANVAS ACTIVATED: " + timerCanvas.name);
+        }
+        else
+        {
+            Debug.LogError(gameObject.name +
+                " HAS NO TIMER CANVAS ASSIGNED!");
+        }
+
+        if (timerText != null)
+        {
+            Debug.Log("TEXT FOUND: " + timerText.name);
+        }
+        else
+        {
+            Debug.LogError(gameObject.name +
+                " HAS NO TIMER TEXT ASSIGNED!");
+        }
+
+        Refresh();
+    }
     public bool PlaceBand(TriageBand band)
     {
         if (!IsRunning) return false;       // not started, or time already up

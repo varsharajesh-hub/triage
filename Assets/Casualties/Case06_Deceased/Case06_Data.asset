@@ -23,4 +23,5 @@ MonoBehaviour:
   capillaryRefillSeconds: 0
   followsCommands: 0
   expectedCategory: 3
-  prefab: {fileID: 6532095486203171435, guid: a87b7f1a16c349c45b31081dba7ffb10, type: 3}
+  walkReply: 
+  prefab: {fileID: 6532095486203171435, guid: 9cb611edc9191624e84203d5be370583, type: 3}
