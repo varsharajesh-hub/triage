@@ -67,21 +67,12 @@ public class PatientTriageTimer : MonoBehaviour
 
             Debug.Log("CANVAS ACTIVATED: " + timerCanvas.name);
         }
-        else
-        {
-            Debug.LogError(gameObject.name +
-                " HAS NO TIMER CANVAS ASSIGNED!");
-        }
-
+    
         if (timerText != null)
         {
             Debug.Log("TEXT FOUND: " + timerText.name);
         }
-        else
-        {
-            Debug.LogError(gameObject.name +
-                " HAS NO TIMER TEXT ASSIGNED!");
-        }
+
 
         Refresh();
     }
