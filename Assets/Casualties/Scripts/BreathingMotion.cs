@@ -7,7 +7,9 @@ public class BreathingMotion : MonoBehaviour
     [Tooltip("How much the chest grows on each breath. 0.05 = 5% bigger.")]
     [Range(0f, 0.15f)]
     public float breathDepth = 0.06f;
-
+    [Tooltip("How many degrees the chest lifts on each breath. 0 = no lift.")]
+    [Range(0f, 10f)]
+    public float chestLift = 4f;
     CasualtyPatient patient;  // to read the data (rate, is breathing?)
     Transform chest;          // the chest bone we will scale
     Vector3 chestStartScale;  // the chest's normal size
@@ -56,5 +58,10 @@ public class BreathingMotion : MonoBehaviour
             chestStartScale.x * grow,
             chestStartScale.y,
             chestStartScale.z * grow);
+
+        // Arch the chest up a little on each breath in. The shoulders, arms and
+        // head follow it. The Animator resets the pose every frame, so this
+        // never builds up.
+        chest.Rotate(-wave * chestLift, 0f, 0f, Space.Self);
     }
 }

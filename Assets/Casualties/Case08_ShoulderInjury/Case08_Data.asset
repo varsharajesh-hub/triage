@@ -28,4 +28,6 @@ MonoBehaviour:
   expectedCategory: 0
   walkReply: "O-okay\u2026 I can walk. My shoulder really hurts\u2026 Where do I
     go? Is everyone else okay?"
+  loopSound: {fileID: 8300000, guid: b5c7e3c6ac6724892a608ee7d3c106f2, type: 3}
+  soundVolume: 0.6
   prefab: {fileID: 3311475848997271147, guid: f36de072a99274e948be74f2835745b6, type: 3}

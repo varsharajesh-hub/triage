@@ -26,4 +26,7 @@ MonoBehaviour:
   capillaryRefillSeconds: 2
   followsCommands: 1
   expectedCategory: 2
+  walkReply: 
+  loopSound: {fileID: 8300000, guid: b7425321ecb854563b61f280eb72476a, type: 3}
+  soundVolume: 0.9
   prefab: {fileID: 3907142678222551811, guid: b8b2397e70f4f46e8ae4430befe8a997, type: 3}

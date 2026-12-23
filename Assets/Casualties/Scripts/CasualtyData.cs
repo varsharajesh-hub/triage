@@ -51,6 +51,14 @@ public class CasualtyData : ScriptableObject
     [Header("Voice lines")]
     [TextArea(2,4)] public string walkReply;
 
+    // Looping sound this patient makes. Leave empty for a silent patient.
+    [Header("Sound")]
+    public AudioClip loopSound;
+
+    // How loud (0 = silent, 1 = full volume).
+    [Range(0f, 1f)] public float soundVolume = 0.6f;
+
+
     // 3D PATIENT
     [Header("3D patient")]
     // The prefab the spawner will place in the scene for this casualty.

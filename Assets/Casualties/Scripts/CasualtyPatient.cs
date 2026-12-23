@@ -19,7 +19,36 @@ public class CasualtyPatient : MonoBehaviour
         // When the trainee selects this patient (points + trigger), run OnSelected.
         interactable.selectEntered.AddListener(OnSelected);
     }
+    // Start runs after the spawner has given us our data.
+    void Start()
+    {
+        PlayLoopSound();
+    }
 
+    // Plays this case's sound on repeat, coming from the patient.
+    void PlayLoopSound()
+    {
+        // No sound chosen for this case: stay silent.
+        if (data == null || data.loopSound == null)
+            return;
+
+        // Add a speaker to the patient from code, so no prefab needs changing.
+        AudioSource source = gameObject.AddComponent<AudioSource>();
+        source.clip = data.loopSound;
+        source.volume = data.soundVolume;
+        source.loop = true;
+
+        // 3D sound: louder when close, silent when far away.
+        source.spatialBlend = 1f;                       // 0 = flat, 1 = fully 3D
+        source.rolloffMode = AudioRolloffMode.Linear;   // fades evenly
+        source.minDistance = 1f;                        // full volume within 1 m
+        source.maxDistance = 12f;                       // silent beyond 12 m
+
+        // Start at a random point so patients don't sound in sync.
+        source.time = Random.Range(0f, data.loopSound.length);
+        source.Play();
+    }
+    
     void OnSelected(SelectEnterEventArgs args)
     {
         if (AssessPanel.Instance != null)
