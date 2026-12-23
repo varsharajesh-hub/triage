@@ -1,3 +1,4 @@
+using System.Collections;   // needed for coroutines (code that can wait)
 using UnityEngine;
 using UnityEngine.XR.Interaction.Toolkit;               // VR interaction events
 using UnityEngine.XR.Interaction.Toolkit.Interactables; // XRSimpleInteractable
@@ -19,11 +20,76 @@ public class CasualtyPatient : MonoBehaviour
         // When the trainee selects this patient (points + trigger), run OnSelected.
         interactable.selectEntered.AddListener(OnSelected);
     }
+    // Start runs after the spawner has given us our data.
+       AudioSource background;   // repeats: crying, moaning...
+    AudioSource voice;        // plays one action clip at a time
+    Coroutine voiceRoutine;   // the clip playing now (null = none)
+    bool hasGreeted;          // so the approach line only plays once
+
+    // Start runs after the spawner has given us our data.
+    void Start()
+    {
+        if (data == null)
+            return;
+
+        background = MakeSpeaker(data.soundVolume, true);
+        voice = MakeSpeaker(data.clipVolume, false);
+
+        if (data.loopSound != null)
+        {
+            background.clip = data.loopSound;
+            // Start at a random point so patients don't sound in sync.
+            background.time = Random.Range(0f, data.loopSound.length * 0.9f);
+            background.Play();
+        }
+    }
+
+    // Adds a 3D speaker to the patient: louder when close, silent beyond 12 m.
+    AudioSource MakeSpeaker(float volume, bool loop)
+    {
+        AudioSource source = gameObject.AddComponent<AudioSource>();
+        source.playOnAwake = false;
+        source.volume = volume;
+        source.loop = loop;
+        source.spatialBlend = 1f;
+        source.rolloffMode = AudioRolloffMode.Linear;
+        source.minDistance = 1f;
+        source.maxDistance = 12f;
+        return source;
+    }
+
+    // Plays an action clip. A new clip interrupts the old one.
+    void PlayClip(AudioClip clip)
+    {
+        if (clip == null || voice == null)
+            return;
+
+        if (voiceRoutine != null)
+            StopCoroutine(voiceRoutine);
+        voiceRoutine = StartCoroutine(PlayThenResume(clip));
+    }
+
+    // Pause the background, play the clip, wait for it to end, then resume.
+    IEnumerator PlayThenResume(AudioClip clip)
+    {
+        background.Pause();
+        voice.clip = clip;
+        voice.Play();
+        yield return new WaitForSeconds(clip.length);
+        background.UnPause();
+        voiceRoutine = null;
+    }
 
     void OnSelected(SelectEnterEventArgs args)
     {
         if (AssessPanel.Instance != null)
             AssessPanel.Instance.Open(this);
+
+        if (!hasGreeted)
+        {
+            hasGreeted = true;
+            PlayClip(data.approachClip);
+        }
     }
 
     // One place that both logs the answer AND shows it on the panel.
@@ -59,6 +125,7 @@ public class CasualtyPatient : MonoBehaviour
 
         public void AskToWalk()
     {
+        PlayClip(data.walkClip);
         if (data.canWalk)
         {
             // Use this case's own line if it has one, otherwise the default.
@@ -81,6 +148,7 @@ public class CasualtyPatient : MonoBehaviour
     [ContextMenu("2. Check breathing")]
     public void CheckBreathing()
     {
+        PlayClip(data.breathingClip);
         if (data.isBreathing)
             Say("The patient is breathing.");
         else
@@ -90,6 +158,7 @@ public class CasualtyPatient : MonoBehaviour
     [ContextMenu("3. Count respiratory rate")]
     public void CountRespiratoryRate()
     {
+        PlayClip(data.breathingClip);
         Say($"Respiratory rate: {data.respiratoryRate}/min.");
     }
 
@@ -103,6 +172,7 @@ public class CasualtyPatient : MonoBehaviour
     [ContextMenu("5. Give command")]
     public void GiveCommand()
     {
+        PlayClip(data.commandClip);
         if (data.followsCommands)
             Say("The patient squeezes your hand.");
         else

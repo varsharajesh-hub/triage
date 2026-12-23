@@ -1244,7 +1244,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0212bb752eb694bcaaee362f29cf105b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BreathingMotion
-  breathDepth: 0.06
+  breathDepth: 0.12
+  chestLift: 6
 --- !u!114 &-4335043683622154793
 MonoBehaviour:
   m_ObjectHideFlags: 0

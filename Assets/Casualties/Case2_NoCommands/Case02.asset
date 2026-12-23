@@ -25,4 +25,12 @@ MonoBehaviour:
   capillaryRefillSeconds: 1.5
   followsCommands: 0
   expectedCategory: 2
+  walkReply: 
+  loopSound: {fileID: 8300000, guid: f4f0068351f4c4687866a57726659027, type: 3}
+  soundVolume: 0.6
+  approachClip: {fileID: 8300000, guid: c534f42f9d3664bac8b2ba63368bb3e0, type: 3}
+  breathingClip: {fileID: 8300000, guid: 5d1f59a307f8041f9b82a1661e2e7fa0, type: 3}
+  walkClip: {fileID: 8300000, guid: b7ddd3234d0474ee7b37fcec445b1268, type: 3}
+  commandClip: {fileID: 8300000, guid: f71ebbbbb86fa4663a0c5d3d24de71c6, type: 3}
+  clipVolume: 1
   prefab: {fileID: 3781691100330439324, guid: f222aee5334c6c54dac4d34e1aba8338, type: 3}
