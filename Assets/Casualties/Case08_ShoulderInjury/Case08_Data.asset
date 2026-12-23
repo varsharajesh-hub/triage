@@ -30,4 +30,9 @@ MonoBehaviour:
     go? Is everyone else okay?"
   loopSound: {fileID: 8300000, guid: b5c7e3c6ac6724892a608ee7d3c106f2, type: 3}
   soundVolume: 0.6
+  approachClip: {fileID: 8300000, guid: 41e38ee817b8048f79b6567851ef32a0, type: 3}
+  breathingClip: {fileID: 8300000, guid: 500a0922079b94cc6a1cf293def9ea55, type: 3}
+  walkClip: {fileID: 8300000, guid: 2e3c24a43db6d408299a0fbab75d124d, type: 3}
+  commandClip: {fileID: 8300000, guid: 535cc2dc12c9643ab904183f374d959a, type: 3}
+  clipVolume: 1
   prefab: {fileID: 3311475848997271147, guid: f36de072a99274e948be74f2835745b6, type: 3}

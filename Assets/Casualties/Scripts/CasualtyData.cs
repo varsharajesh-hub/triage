@@ -58,6 +58,14 @@ public class CasualtyData : ScriptableObject
     // How loud (0 = silent, 1 = full volume).
     [Range(0f, 1f)] public float soundVolume = 0.6f;
 
+        // Clips that play once. Leave any of them empty for silence.
+    [Header("Action clips")]
+    public AudioClip approachClip;    // first time the trainee selects them
+    public AudioClip breathingClip;   // check breathing / count respiratory rate
+    public AudioClip walkClip;        // asked to walk
+    public AudioClip commandClip;     // given a command
+    [Range(0f, 1f)] public float clipVolume = 1f;
+
 
     // 3D PATIENT
     [Header("3D patient")]

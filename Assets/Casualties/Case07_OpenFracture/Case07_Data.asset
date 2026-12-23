@@ -26,4 +26,11 @@ MonoBehaviour:
   followsCommands: 1
   expectedCategory: 1
   walkReply: 
+  loopSound: {fileID: 8300000, guid: 0e28a61866b564de6ad86823122edbaf, type: 3}
+  soundVolume: 0.6
+  approachClip: {fileID: 8300000, guid: 909da73efc55744628f943790ea92243, type: 3}
+  breathingClip: {fileID: 8300000, guid: e7216d9632985441b99b4450d705a672, type: 3}
+  walkClip: {fileID: 8300000, guid: f3deb7e2a99144eb088d2dfd2c4f3e53, type: 3}
+  commandClip: {fileID: 8300000, guid: f5a7762bb61af437e903760e19887855, type: 3}
+  clipVolume: 1
   prefab: {fileID: 8986816628004410771, guid: 301f6263e383ffa4e83be4723d6df83b, type: 3}
