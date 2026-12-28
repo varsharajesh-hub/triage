@@ -14,12 +14,12 @@ OcclusionCullingSettings:
 RenderSettings:
   m_ObjectHideFlags: 0
   serializedVersion: 10
-  m_Fog: 0
-  m_FogColor: {r: 0.5, g: 0.5, b: 0.5, a: 1}
-  m_FogMode: 3
+  m_Fog: 1
+  m_FogColor: {r: 0.7254902, g: 0.7764706, b: 0.8156863, a: 1}
+  m_FogMode: 1
   m_FogDensity: 0.01
-  m_LinearFogStart: 0
-  m_LinearFogEnd: 300
+  m_LinearFogStart: 20
+  m_LinearFogEnd: 90
   m_AmbientSkyColor: {r: 0.212, g: 0.227, b: 0.259, a: 1}
   m_AmbientEquatorColor: {r: 0.114, g: 0.125, b: 0.133, a: 1}
   m_AmbientGroundColor: {r: 0.047, g: 0.043, b: 0.035, a: 1}
@@ -3479,6 +3479,63 @@ Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 233326334303aeb43a9f0c1248826d9b, type: 3}
   m_PrefabInstance: {fileID: 2146932422}
   m_PrefabAsset: {fileID: 0}
+--- !u!1001 &55933735140237771
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 6024094159845061369, guid: c4b1c2eca760a459f860708e44a06aeb, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6024094159845061369, guid: c4b1c2eca760a459f860708e44a06aeb, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -7.45
+      objectReference: {fileID: 0}
+    - target: {fileID: 6024094159845061369, guid: c4b1c2eca760a459f860708e44a06aeb, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 7.73
+      objectReference: {fileID: 0}
+    - target: {fileID: 6024094159845061369, guid: c4b1c2eca760a459f860708e44a06aeb, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6024094159845061369, guid: c4b1c2eca760a459f860708e44a06aeb, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6024094159845061369, guid: c4b1c2eca760a459f860708e44a06aeb, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6024094159845061369, guid: c4b1c2eca760a459f860708e44a06aeb, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6024094159845061369, guid: c4b1c2eca760a459f860708e44a06aeb, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6024094159845061369, guid: c4b1c2eca760a459f860708e44a06aeb, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6024094159845061369, guid: c4b1c2eca760a459f860708e44a06aeb, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7207811242391588802, guid: c4b1c2eca760a459f860708e44a06aeb, type: 3}
+      propertyPath: m_Name
+      value: SceneSmoke
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: c4b1c2eca760a459f860708e44a06aeb, type: 3}
 --- !u!1001 &295588419589787065
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -4168,3 +4225,4 @@ SceneRoots:
   - {fileID: 1455366954}
   - {fileID: 295588419589787065}
   - {fileID: 1646214282}
+  - {fileID: 55933735140237771}
