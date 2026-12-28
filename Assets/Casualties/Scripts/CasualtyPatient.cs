@@ -119,6 +119,24 @@ public class CasualtyPatient : MonoBehaviour
         bool correct = tag.category == data.expectedCategory;
         string result = correct ? "CORRECT" : "WRONG";
         Debug.Log($"Case {data.caseNumber}: tagged {tag.category} (expected {data.expectedCategory}): {result}");
+                // Tell this patient's timers that the decision is made.
+        // Each prefab has two timers, so we stop them all.
+        foreach (PatientTriageTimer timer in GetComponentsInChildren<PatientTriageTimer>(true))
+            timer.PlaceBand(BandFor(tag.category));
+    }
+
+        // Our tags use TriageCategory and the timer uses TriageBand.
+    // This translates one into the other.
+    TriageBand BandFor(TriageCategory category)
+    {
+        switch (category)
+        {
+            case TriageCategory.Green:  return TriageBand.Green;
+            case TriageCategory.Yellow: return TriageBand.Yellow;
+            case TriageCategory.Red:    return TriageBand.Red;
+            case TriageCategory.Black:  return TriageBand.Black;
+            default:                    return TriageBand.None;
+        }
     }
 
     // ----- START CHECKS (same as before, but using Say) -----
