@@ -64,6 +64,7 @@ public class CasualtyData : ScriptableObject
     public AudioClip breathingClip;   // check breathing / count respiratory rate
     public AudioClip walkClip;        // asked to walk
     public AudioClip commandClip;     // given a command
+    public AudioClip airwayClip;      // after the airway is opened
     [Range(0f, 1f)] public float clipVolume = 1f;
 
 

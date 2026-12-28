@@ -162,22 +162,52 @@ public class CasualtyPatient : MonoBehaviour
             Say("The patient cannot walk.");
         }
     }
+        // Has the trainee opened this patient's airway yet?
+    bool airwayOpened;
+
+    // True if they were always breathing, or if opening the airway helped.
+    public bool IsBreathingNow =>
+        data.isBreathing || (airwayOpened && data.breathesAfterAirwayRepositioning);
+
+    // After opening the airway we use that sound instead of the normal one.
+    AudioClip BreathingSound => airwayOpened ? data.airwayClip : data.breathingClip;
 
     [ContextMenu("2. Check breathing")]
     public void CheckBreathing()
     {
-        PlayClip(data.breathingClip);
-        if (data.isBreathing)
+        PlayClip(BreathingSound);
+        if (IsBreathingNow)
             Say("The patient is breathing.");
         else
             Say("The patient is NOT breathing.");
     }
 
+    [ContextMenu("2b. Open airway")]
+    public void OpenAirway()
+    {
+        // START only opens the airway if the patient isn't breathing.
+        if (data.isBreathing)
+        {
+            Say("The patient is already breathing.");
+            return;   // stop here
+        }
+
+        airwayOpened = true;
+        PlayClip(BreathingSound);
+        if (IsBreathingNow)
+            Say("You open the airway. The patient starts breathing.");
+        else
+            Say("You open the airway. The patient is still NOT breathing.");
+    }
+
     [ContextMenu("3. Count respiratory rate")]
     public void CountRespiratoryRate()
     {
-        PlayClip(data.breathingClip);
-        Say($"Respiratory rate: {data.respiratoryRate}/min.");
+        PlayClip(BreathingSound);
+        if (IsBreathingNow)
+            Say($"Respiratory rate: {data.respiratoryRate}/min.");
+        else
+            Say("No breaths to count. The patient is not breathing.");
     }
 
     [ContextMenu("4. Check perfusion")]

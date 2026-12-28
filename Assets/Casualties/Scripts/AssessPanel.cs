@@ -73,6 +73,7 @@ public class AssessPanel : MonoBehaviour
     // "if (current != null)" stops errors if no patient is selected.
     public void AskToWalk()           { if (current != null) current.AskToWalk(); }
     public void CheckBreathing()      { if (current != null) current.CheckBreathing(); }
+    public void OpenAirway()          { if (current != null) current.OpenAirway(); }
     public void CountRespiratoryRate(){ if (current != null) current.CountRespiratoryRate(); }
     public void CheckPerfusion()      { if (current != null) current.CheckPerfusion(); }
     public void GiveCommand()         { if (current != null) current.GiveCommand(); }
