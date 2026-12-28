@@ -14,9 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CasualtyData
   caseNumber: 3
   title: Low leg closed fracture, no walking
-  whatTraineeSees: Man, 19 years old, minibus passanger lying on the floor, closed
-    fracture of the lower leg, minor external bleeding.  conscious, responds coherently
-    to questions, cannot stand and walk independently, breathing spontaneously.
+  whatTraineeSees: Young man lying on the floor of the minibus. His lower leg is
+    bent, with a little blood.
   canWalk: 0
   isBreathing: 1
   breathesAfterAirwayRepositioning: 0

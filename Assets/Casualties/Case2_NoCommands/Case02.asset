@@ -13,10 +13,9 @@ MonoBehaviour:
   m_Name: Case02
   m_EditorClassIdentifier: Assembly-CSharp::CasualtyData
   caseNumber: 2
-  title: Head injury and unresponsive to commands
-  whatTraineeSees: A 29-year-old woman was thrown backwards against the backseat
-    of the car during the collision. She has a great bruise on her head and many
-    small cuts. She is conscious but unable to follow commands, confused speech.
+  title: NoCommands
+  whatTraineeSees: Young woman slumped on the back seat of the car. Large bruise
+    on her head, many small cuts.
   canWalk: 0
   isBreathing: 1
   breathesAfterAirwayRepositioning: 0
