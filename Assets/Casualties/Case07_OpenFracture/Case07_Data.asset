@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CasualtyData
   caseNumber: 7
   title: Man with an open wound fracture
-  whatTraineeSees: Man sitting beside the minibus, groaning. Open wound on his bent
-    right lower leg, slowly oozing.
+  whatTraineeSees: Man sitting beside the minibus, groaning. Open wound on his right
+    lower leg, slowly oozing.
   canWalk: 0
   isBreathing: 1
   breathesAfterAirwayRepositioning: 0

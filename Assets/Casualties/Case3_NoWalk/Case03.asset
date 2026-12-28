@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CasualtyData
   caseNumber: 3
   title: Low leg closed fracture, no walking
-  whatTraineeSees: Young man lying on the floor of the minibus. His lower leg is
-    bent, with a little blood.
+  whatTraineeSees: Young man lying on the floor outside the minibus. His leg is hurting
+    with a little blood.
   canWalk: 0
   isBreathing: 1
   breathesAfterAirwayRepositioning: 0

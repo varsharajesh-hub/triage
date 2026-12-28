@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CasualtyData
   caseNumber: 2
   title: NoCommands
-  whatTraineeSees: Young woman slumped on the back seat of the car. Large bruise
-    on her head, many small cuts.
+  whatTraineeSees: Young woman slumped under the car. Large bruise on her head, many
+    small cuts.
   canWalk: 0
   isBreathing: 1
   breathesAfterAirwayRepositioning: 0

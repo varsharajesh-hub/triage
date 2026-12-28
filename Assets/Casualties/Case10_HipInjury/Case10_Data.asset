@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CasualtyData
   caseNumber: 10
   title: Hip injury with restricted mobility
-  whatTraineeSees: Middle-aged woman lying inside the minibus, holding her left hip
-    and grimacing. No major bleeding visible.
+  whatTraineeSees: Middle-aged woman lying outside the minibus, holding her left
+    hip and grimacing. No major bleeding visible.
   canWalk: 0
   isBreathing: 1
   breathesAfterAirwayRepositioning: 0

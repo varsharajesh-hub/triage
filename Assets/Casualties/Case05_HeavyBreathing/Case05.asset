@@ -14,7 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CasualtyData
   caseNumber: 5
   title: Heavy bleeding from left arm
-  whatTraineeSees: 'Older man slumped over, not moving. '
+  whatTraineeSees: 'Woman lying down, pale and anxious. Bright red blood is pulsing
+    from a deep cut on her left upper arm. '
   canWalk: 0
   isBreathing: 1
   breathesAfterAirwayRepositioning: 0
