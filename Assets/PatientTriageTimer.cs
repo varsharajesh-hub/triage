@@ -26,14 +26,12 @@ public class PatientTriageTimer : MonoBehaviour
 
     // Every assessment action should check this first
     public bool CanAssess => IsRunning && !IsFinished;
-
     void Start()
     {
         TimeRemaining = assessmentSeconds;
         if (timerCanvas) timerCanvas.SetActive(false);
         Refresh();
     }
-
     void Update()
     {
         if (!IsRunning) return;
@@ -41,7 +39,6 @@ public class PatientTriageTimer : MonoBehaviour
         if (TimeRemaining <= 0f) { TimeRemaining = 0f; Expire(); }
         Refresh();
     }
-
     void OnTriggerEnter(Collider other)
     {
         if (other.CompareTag("Player")) StartTimer();
@@ -78,7 +75,7 @@ public class PatientTriageTimer : MonoBehaviour
     }
     public bool PlaceBand(TriageBand band)
     {
-        if (!IsRunning) return false;       // not started, or time already up
+        if (TimedOut) return false;  // time already ran out, too late to count
         PlacedBand = band;
         IsRunning = false;
         IsFinished = true;
