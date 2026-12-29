@@ -8,12 +8,36 @@ public class CasualtyPatient : MonoBehaviour
 {
     public CasualtyData data;
 
+    XRSimpleInteractable interactable;   // lets the controllers select this patient
+
+    // While this patient's panel is open, stop the controllers from selecting them.
+    // Otherwise the controller "touches" the patient and its ray can't press buttons.
+    void LateUpdate()
+    {
+        AssessPanel panel = AssessPanel.Instance;
+        bool usingPanel = panel != null
+            && panel.IsOpenFor(this)
+            // If the patient walks away (Case 8), let them be selected again.
+            && Vector3.Distance(panel.transform.position, transform.position) < 2f;
+
+        // Wait until the trainee lets go of the grip before switching off.
+        if (usingPanel && interactable.isSelected)
+            return;
+
+        interactable.enabled = !usingPanel;
+    }
+
     void Awake()
     {
         // Make the patient selectable in VR. We add the component from code so that
         // EVERY case works automatically, without editing each prefab.
         // It uses the patient's collider(s) to know what you're pointing at.
-        XRSimpleInteractable interactable = GetComponent<XRSimpleInteractable>();
+                // Controllers ignore "trigger" colliders, so make sure the patient's own
+        // box is solid. The timer uses a separate sphere, so it still works.
+        foreach (Collider box in GetComponents<Collider>())
+            box.isTrigger = false;
+
+        interactable = GetComponent<XRSimpleInteractable>();
         if (interactable == null)
             interactable = gameObject.AddComponent<XRSimpleInteractable>();
 
@@ -162,22 +186,52 @@ public class CasualtyPatient : MonoBehaviour
             Say("The patient cannot walk.");
         }
     }
+        // Has the trainee opened this patient's airway yet?
+    bool airwayOpened;
+
+    // True if they were always breathing, or if opening the airway helped.
+    public bool IsBreathingNow =>
+        data.isBreathing || (airwayOpened && data.breathesAfterAirwayRepositioning);
+
+    // After opening the airway we use that sound instead of the normal one.
+    AudioClip BreathingSound => airwayOpened ? data.airwayClip : data.breathingClip;
 
     [ContextMenu("2. Check breathing")]
     public void CheckBreathing()
     {
-        PlayClip(data.breathingClip);
-        if (data.isBreathing)
+        PlayClip(BreathingSound);
+        if (IsBreathingNow)
             Say("The patient is breathing.");
         else
             Say("The patient is NOT breathing.");
     }
 
+    [ContextMenu("2b. Open airway")]
+    public void OpenAirway()
+    {
+        // START only opens the airway if the patient isn't breathing.
+        if (data.isBreathing)
+        {
+            Say("The patient is already breathing.");
+            return;   // stop here
+        }
+
+        airwayOpened = true;
+        PlayClip(BreathingSound);
+        if (IsBreathingNow)
+            Say("You open the airway. The patient starts breathing.");
+        else
+            Say("You open the airway. The patient is still NOT breathing.");
+    }
+
     [ContextMenu("3. Count respiratory rate")]
     public void CountRespiratoryRate()
     {
-        PlayClip(data.breathingClip);
-        Say($"Respiratory rate: {data.respiratoryRate}/min.");
+        PlayClip(BreathingSound);
+        if (IsBreathingNow)
+            Say($"Respiratory rate: {data.respiratoryRate}/min.");
+        else
+            Say("No breaths to count. The patient is not breathing.");
     }
 
     [ContextMenu("4. Check perfusion")]

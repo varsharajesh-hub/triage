@@ -41,7 +41,7 @@ public class BreathingMotion : MonoBehaviour
             return;
 
         // A patient who isn't breathing doesn't move their chest.
-        if (!patient.data.isBreathing || patient.data.respiratoryRate <= 0)
+        if (!patient.IsBreathingNow || patient.data.respiratoryRate <= 0)
             return;
 
         // Breaths per minute -> breaths per second.
