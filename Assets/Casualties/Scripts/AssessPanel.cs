@@ -61,6 +61,12 @@ public class AssessPanel : MonoBehaviour
     {
         answerText.text = text;
     }
+    
+    // Is the panel open for this patient right now?
+    public bool IsOpenFor(CasualtyPatient patient)
+    {
+        return content.activeSelf && current == patient;
+    }
 
     public void Close()
     {

@@ -8,6 +8,25 @@ public class CasualtyPatient : MonoBehaviour
 {
     public CasualtyData data;
 
+    XRSimpleInteractable interactable;   // lets the controllers select this patient
+
+    // While this patient's panel is open, stop the controllers from selecting them.
+    // Otherwise the controller "touches" the patient and its ray can't press buttons.
+    void LateUpdate()
+    {
+        AssessPanel panel = AssessPanel.Instance;
+        bool usingPanel = panel != null
+            && panel.IsOpenFor(this)
+            // If the patient walks away (Case 8), let them be selected again.
+            && Vector3.Distance(panel.transform.position, transform.position) < 2f;
+
+        // Wait until the trainee lets go of the grip before switching off.
+        if (usingPanel && interactable.isSelected)
+            return;
+
+        interactable.enabled = !usingPanel;
+    }
+
     void Awake()
     {
         // Make the patient selectable in VR. We add the component from code so that
@@ -18,7 +37,7 @@ public class CasualtyPatient : MonoBehaviour
         foreach (Collider box in GetComponents<Collider>())
             box.isTrigger = false;
 
-        XRSimpleInteractable interactable = GetComponent<XRSimpleInteractable>();
+        interactable = GetComponent<XRSimpleInteractable>();
         if (interactable == null)
             interactable = gameObject.AddComponent<XRSimpleInteractable>();
 
