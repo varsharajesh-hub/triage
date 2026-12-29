@@ -34,7 +34,7 @@ public class AssessPanel : MonoBehaviour
     public void Open(CasualtyPatient patient)
     {
         current = patient;
-        titleText.text = $"Case {patient.data.caseNumber}: {patient.data.title}";
+        titleText.text = $"Case {patient.data.caseNumber}: {patient.data.whatTraineeSees}";
         answerText.text = "Choose a check.";
 
         // Camera.main = the camera tagged "MainCamera" (the headset camera in the XR rig).

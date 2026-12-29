@@ -14,9 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CasualtyData
   caseNumber: 7
   title: Man with an open wound fracture
-  whatTraineeSees: "Man, about 45, sitting on the ground beside the minibus. Obvious
-    deformity of his right lower leg with an open wound and slow oozing. He says
-    he can\u2019t stand. He\u2019s in pain but talks clearly."
+  whatTraineeSees: Man sitting beside the minibus, groaning. Open wound on his right
+    lower leg, slowly oozing.
   canWalk: 0
   isBreathing: 1
   breathesAfterAirwayRepositioning: 0

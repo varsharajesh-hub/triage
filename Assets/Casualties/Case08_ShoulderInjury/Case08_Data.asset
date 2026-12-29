@@ -14,10 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CasualtyData
   caseNumber: 8
   title: Walking patient with shoulder injury
-  whatTraineeSees: 'A 26-year-old woman was sitting in the rear seat of the car when
-    the collision occurred. She managed to leave the vehicle without assistance.
-    She has bruising over her left shoulder and small abrasions on her cheek. She
-    appears to be in severe shock and a state of confusion. '
+  whatTraineeSees: 'Young woman standing near the car, looking dazed. Bruise on her
+    left shoulder, small cuts on her cheek. '
   canWalk: 1
   isBreathing: 1
   breathesAfterAirwayRepositioning: 0

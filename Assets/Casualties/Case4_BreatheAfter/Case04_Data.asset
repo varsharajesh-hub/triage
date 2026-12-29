@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CasualtyData
   caseNumber: 4
   title: Unconscious woman
-  whatTraineeSees: 
+  whatTraineeSees: Adult woman lying on her back, eyes closed, not moving.
   canWalk: 0
   isBreathing: 0
   breathesAfterAirwayRepositioning: 1
