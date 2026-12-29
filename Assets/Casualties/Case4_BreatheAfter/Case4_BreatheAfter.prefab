@@ -1704,6 +1704,7 @@ GameObject:
   - component: {fileID: 3591520117911135937}
   - component: {fileID: 4057540474889945519}
   - component: {fileID: 5192940343906769902}
+  - component: {fileID: 1604151740128882126}
   m_Layer: 0
   m_Name: Case4_BreatheAfter
   m_TagString: Untagged
@@ -1807,6 +1808,20 @@ MonoBehaviour:
   warningSeconds: 10
   timerText: {fileID: 0}
   timerCanvas: {fileID: 0}
+--- !u!114 &1604151740128882126
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5651980526766969404}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0212bb752eb694bcaaee362f29cf105b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BreathingMotion
+  breathDepth: 0.08
+  chestLift: 4
 --- !u!1 &5655344140174444874
 GameObject:
   m_ObjectHideFlags: 0
