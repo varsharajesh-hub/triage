@@ -13,6 +13,11 @@ public class CasualtyPatient : MonoBehaviour
         // Make the patient selectable in VR. We add the component from code so that
         // EVERY case works automatically, without editing each prefab.
         // It uses the patient's collider(s) to know what you're pointing at.
+                // Controllers ignore "trigger" colliders, so make sure the patient's own
+        // box is solid. The timer uses a separate sphere, so it still works.
+        foreach (Collider box in GetComponents<Collider>())
+            box.isTrigger = false;
+
         XRSimpleInteractable interactable = GetComponent<XRSimpleInteractable>();
         if (interactable == null)
             interactable = gameObject.AddComponent<XRSimpleInteractable>();
