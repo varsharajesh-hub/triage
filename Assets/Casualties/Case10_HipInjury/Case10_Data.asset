@@ -14,10 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CasualtyData
   caseNumber: 10
   title: Hip injury with restricted mobility
-  whatTraineeSees: A 54-year-old woman was thrown sideways against the interior of
-    the minibus during the collision. She has severe pain and bruising around her
-    left hip. She is conscious and communicating normally but is unable to stand
-    because of the pain. There is no visible major bleeding.
+  whatTraineeSees: Middle-aged woman lying outside the minibus, holding her left
+    hip and grimacing. No major bleeding visible.
   canWalk: 0
   isBreathing: 1
   breathesAfterAirwayRepositioning: 0

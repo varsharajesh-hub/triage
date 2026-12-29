@@ -14,10 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CasualtyData
   caseNumber: 9
   title: Blunt abdominal injury with rapid breathing
-  whatTraineeSees: 'A 38-year-old man was seated in the minibus when it collided
-    with a car. He struck his abdomen against the seat in front of him. He is lying
-    on the road, holding his abdomen and complaining of severe pain. He is visibly
-    struggling to breathe and cannot stand. '
+  whatTraineeSees: 'Man lying on the road, holding his stomach and groaning. He is
+    breathing fast and with effort. '
   canWalk: 0
   isBreathing: 1
   breathesAfterAirwayRepositioning: 0
